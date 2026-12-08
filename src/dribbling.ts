@@ -1,9 +1,8 @@
-export const DRIBBLING_VIDEO_ID = "CLoWxOvlHkk";
+export const DRIBBLING_VIDEO_ID = "AuJ3nSp_s80";
 export const DRIBBLING_VIDEO_URL = `https://www.youtube.com/watch?v=${DRIBBLING_VIDEO_ID}`;
 export const DRIBBLING_VIDEO_TITLE =
-  "The Ultimate 5 Minute Ball Handling Workout for BEGINNERS";
-export const DRIBBLING_VIDEO_CHANNEL = "ILoveBasketballTV";
-export const DRIBBLING_COACH = "Coach Ryan Jones";
+  "The Ultimate 5-10 Minute Ball Handling Workout For BEGINNERS";
+export const DRIBBLING_VIDEO_CHANNEL = "Ryan Jones";
 export function videoLink(seconds: number): string {
   return `${DRIBBLING_VIDEO_URL}&t=${seconds}s`;
 }
@@ -19,147 +18,167 @@ export type DribblingDrill = {
   tasks: DribblingTask[];
   bonus?: boolean;
 };
+export const dribblingKeys = {
+  start: 31,
+  text: "Stay wide, butt down, chest up. Work your weak hand twice, even three times, as much as your strong hand. Be consistent, and once a drill feels easy, go faster and harder until you lose the ball.",
+};
 export const dribblingDrills: DribblingDrill[] = [
   {
     step: 1,
-    title: "Pound dribble",
-    start: 51,
-    tag: "20 · 20 · 20",
+    title: "V dribble",
+    start: 99,
+    tag: "50 each hand",
     intro:
-      "Wide feet, low base, butt down and chest up. Pound the ball: 20 at ankle height, 20 at hip height, then 20 at shoulder height. Then switch hands.",
+      "A great test of your weak hand. Wide base, one hand at a time: V across to the other knee and back, knee to knee. Rock your body with the ball.",
     tasks: [
       {
-        id: "dribbling-pound-right",
-        title: "Right hand · 20 ankle, 20 hip, 20 shoulder",
-        hint: "Use your fingertips, push through the elbow and flick the wrist. Loud, hard dribbles.",
+        id: "drib2-v-left",
+        title: "V dribble · left hand · 50",
+        hint: "Get at least over to the other knee, then come back with one hand.",
       },
       {
-        id: "dribbling-pound-left",
-        title: "Left hand · 20 ankle, 20 hip, 20 shoulder",
-        hint: "Spend extra time on your weak hand. Don't slap the ball or dribble soft.",
+        id: "drib2-v-right",
+        title: "V dribble · right hand · 50",
+        hint: "Once you're comfortable, go faster until you lose the ball.",
       },
     ],
   },
   {
     step: 2,
-    title: "Figure eight",
-    start: 123,
+    title: "Pound series",
+    start: 153,
     intro:
-      "Stay low with your fingertips and weave the ball around your legs, switching hands each time.",
+      "Wide base, butt down, chest up. Use your fingertips and finger pads. Do all four heights on each side.",
     tasks: [
       {
-        id: "dribbling-figure-eight-behind",
-        title: "Figure eight · behind the leg first",
-        hint: "Keep it low. Make the last dribble a harder one to get it through.",
+        id: "drib2-pound-1",
+        title: "1 · Ankle-height pounds",
+        hint: "Low and loud, with fingertips.",
       },
       {
-        id: "dribbling-figure-eight-front",
-        title: "Figure eight · in front of the leg first",
-        hint: "Go both directions: behind the leg, then in front.",
+        id: "drib2-pound-2",
+        title: "2 · Waist-height pounds",
+        hint: "Don't go straight over the top like a robot. Make a slight circle at the top.",
+      },
+      {
+        id: "drib2-pound-3",
+        title: "3 · Shoulder (or at least chest) height pounds",
+        hint: "The slight circle lets you manipulate the ball and react to a defender.",
+      },
+      {
+        id: "drib2-pound-4",
+        title: "4 · Low taps",
+        hint: "Keep the ball going as low as you can without letting it run out.",
+      },
+      {
+        id: "drib2-pound-other-side",
+        title: "Do all four on the other side",
+        hint: "Low taps, ankle, waist, shoulder. Same on both hands.",
       },
     ],
   },
   {
     step: 3,
-    title: "V dribble",
-    start: 159,
+    title: "Figure 8",
+    start: 213,
     intro:
-      "One hand at a time from a low, wide base. Dribble in a V from side to side, out toward the other knee and back.",
+      "A beginner drill that's a little more advanced. Take the low taps and weave the ball in a figure-eight around your leg.",
     tasks: [
       {
-        id: "dribbling-v-right",
-        title: "V dribble · right hand",
-        hint: "Get the ball to the other knee, then V back. Find your rhythm.",
+        id: "drib2-figure-8",
+        title: "Figure 8 around the leg",
+        hint: "The last dribble needs to be a little harder to get it through. Let your body go where the ball goes.",
       },
       {
-        id: "dribbling-v-left",
-        title: "V dribble · left hand",
-        hint: "Get equal with both hands. Once it's smooth, try going a little faster.",
+        id: "drib2-figure-8-reverse",
+        title: "Figure 8 reversed",
+        hint: "Go the other way around and keep the pattern going.",
       },
     ],
   },
   {
     step: 4,
-    title: "In-and-out dribble",
-    start: 193,
+    title: "In-and-out",
+    start: 243,
     intro:
-      "Keep your hand on top or on the side. Push the ball over the top toward the middle of your body, then back out, all in one dribble.",
+      "Wide base. Take a couple of pound dribbles, push the ball with your hand on top over to the middle of your frame, then bring it back and reset with a couple of dribbles.",
     tasks: [
       {
-        id: "dribbling-in-out-left",
-        title: "In-and-out · left hand",
-        hint: "A couple of pound dribbles, then in and out. Sell the fake crossover.",
+        id: "drib2-in-out-first",
+        title: "In-and-out · first hand",
+        hint: "Sell the fake crossover to the middle, then come back.",
       },
       {
-        id: "dribbling-in-out-right",
-        title: "In-and-out · right hand",
-        hint: "Great for ball control: it helps you change direction and speed.",
+        id: "drib2-in-out-other",
+        title: "In-and-out · other hand",
+        hint: "Let your shoulders go with the ball to sell it.",
       },
     ],
   },
   {
     step: 5,
-    title: "Between the legs",
-    start: 231,
+    title: "Between the legs progression",
+    start: 277,
     intro:
-      "Build it in three steps from a low, wide base. Start with the left foot forward, ball in the right hand.",
+      "One leg forward: if the ball goes from right hand to left, the left foot is forward. Build it up, then try scissors.",
     tasks: [
       {
-        id: "dribbling-between-1",
+        id: "drib2-between-1",
         title:
-          "Step 1 · a few pound dribbles, go between, a few more, come back",
-        hint: "Take a couple of pound dribbles on each side of the leg.",
+          "Step 1 · a couple of pound dribbles, through, a couple to reset, back through",
+        hint: "Rep it out until it feels comfortable.",
       },
       {
-        id: "dribbling-between-2",
-        title: "Step 2 · continuous back and forth through the left leg",
-        hint: "Do step 1 until you get the hang of it first.",
+        id: "drib2-between-2",
+        title: "Step 2 · one dribble through, one through, then continuous",
+        hint: "Do the same on the other side. Rock your body with the ball.",
       },
       {
-        id: "dribbling-between-3",
-        title: "Step 3 · between the legs every dribble, alternating legs",
-        hint: "Shift your body weight with each dribble. Start with a few dribbles at first, then go continuous.",
+        id: "drib2-scissors",
+        title: "Step 3 · scissors (harder)",
+        hint: "Pound, split your feet and go through: pop, pop, through. Then go continuous, switching your feet.",
       },
     ],
   },
   {
     step: 6,
-    title: "Behind the back",
-    start: 292,
+    title: "Bonus: walking between the legs",
+    start: 346,
+    tag: "bonus · advanced",
     intro:
-      "Same plan as between the legs: build it up. Start with the ball in the right hand.",
+      "A little more advanced, to build toward. Instead of a wide base, walk forward with the ball going between the legs every dribble.",
+    bonus: true,
     tasks: [
       {
-        id: "dribbling-behind-1",
-        title:
-          "Step 1 · pound dribbles, behind the back, regain it, pound dribbles, other side",
-        hint: "Don't be frustrated if you struggle. Everyone starts somewhere.",
+        id: "drib2-walk-between-forward",
+        title: "Walk forward · between the legs every dribble",
+        hint: "Tween, tween, tween, just walking down.",
       },
       {
-        id: "dribbling-behind-2",
-        title: "Step 2 · continuous behind the back every dribble",
-        hint: "Shift your weight, stay low and wide, and pick up speed when you're ready.",
+        id: "drib2-walk-between-backward",
+        title: "Walk backward · between the legs every dribble",
+        hint: "At the end, back it up. Once you get the hang of it, try little skip-hops.",
       },
     ],
   },
   {
     step: 7,
-    title: "Bonus: walking between the legs",
-    start: 334,
-    tag: "bonus · harder",
+    title: "Bonus: walking behind the back",
+    start: 384,
+    tag: "bonus · advanced",
     intro:
-      "Stay upright and walk up and down the court with a between-the-legs dribble on every step. These are harder, so work toward them.",
+      "Wide base. Go behind the back and take a small step with every dribble, on the side the ball comes out.",
     bonus: true,
     tasks: [
       {
-        id: "dribbling-walk-forward",
-        title: "Walk forward · between the legs each step",
-        hint: "Left foot forward, right hand goes between. Keep the same rhythm, head up.",
+        id: "drib2-walk-behind-forward",
+        title: "Walk up the court · behind the back with a step each dribble",
+        hint: "Left foot step and left-hand grab, right foot step and right-hand grab.",
       },
       {
-        id: "dribbling-walk-backward",
-        title: "Walk backward · between the legs each step",
-        hint: "At the other end, reverse it and go backward. Step with the left as the ball goes left, right as it goes right.",
+        id: "drib2-walk-behind-backward",
+        title: "Go backward · behind the back",
+        hint: "Same step with each dribble, going backward.",
       },
     ],
   },

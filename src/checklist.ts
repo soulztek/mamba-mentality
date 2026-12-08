@@ -2,7 +2,7 @@ import { dayKey, DATA_KEY, UI_KEY, stations } from "./model";
 import { isWorkoutId, scorerTaskIds, type WorkoutId } from "./workouts";
 export const CHECKLIST_KEY = "jayce-champion-checklist-v1";
 export const SCORER_CHECKLIST_KEY = "jayce-champion-scorer-checklist-v1";
-export const DRIBBLING_CHECKLIST_KEY = "jayce-champion-dribbling-checklist-v1";
+export const DRIBBLING_CHECKLIST_KEY = "jayce-champion-dribbling-checklist-v2";
 export const taskIds = [
   "warmup",
   ...stations.map((_, i) => `s${i}`),

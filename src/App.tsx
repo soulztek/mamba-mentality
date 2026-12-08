@@ -16,11 +16,11 @@ import {
   workoutMeta,
 } from "./workouts";
 import {
-  DRIBBLING_COACH,
   DRIBBLING_VIDEO_CHANNEL,
   DRIBBLING_VIDEO_TITLE,
   DRIBBLING_VIDEO_URL,
   dribblingDrills,
+  dribblingKeys,
   dribblingTaskIds,
   formatTime,
   videoLink,
@@ -364,11 +364,11 @@ function DribblingView() {
             {checked} / {dribblingTaskIds.length} checked
           </span>
         </div>
-        <h2>5-minute ball handling.</h2>
+        <h2>5–10 minute ball handling.</h2>
         <p>
-          Seven drills from a beginner workout: pound dribble, figure eight, V
-          dribble, in-and-out, between the legs, behind the back, plus a bonus.
-          Low and wide, eyes up, and extra time on your weak hand.
+          Five drills and two bonus drills from a beginner workout: V dribble,
+          pound series, figure 8, in-and-out, between the legs progression, then
+          walking between the legs and walking behind the back.
         </p>
         <p className="small">
           Saved on this device. A fresh checklist each day.
@@ -395,10 +395,28 @@ function DribblingView() {
           Watch the full workout ↗
         </a>
         <small>
-          Based on “{DRIBBLING_VIDEO_TITLE}” by {DRIBBLING_VIDEO_CHANNEL} with{" "}
-          {DRIBBLING_COACH}. Opens YouTube; needs internet. Drills and order
-          follow the video.
+          Based on “{DRIBBLING_VIDEO_TITLE}” by {DRIBBLING_VIDEO_CHANNEL}. Opens
+          YouTube; needs internet. Drills and order follow the video.
         </small>
+      </section>
+      <section className="card">
+        <div className="section-head">
+          <span className="step" aria-hidden="true">
+            ★
+          </span>
+          <h2>Ball handling keys</h2>
+        </div>
+        <p className="muted">{dribblingKeys.text}</p>
+        <div className="external-example">
+          <a
+            href={videoLink(dribblingKeys.start)}
+            target="_blank"
+            rel="noopener noreferrer"
+            referrerPolicy="no-referrer"
+          >
+            Watch the keys · {formatTime(dribblingKeys.start)} ↗
+          </a>
+        </div>
       </section>
       {dribblingDrills.map((drill) => (
         <section className="card" key={drill.title}>
