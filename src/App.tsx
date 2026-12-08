@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { dayKey, stations, moves, cue, warmups } from "./model";
 import {
   CHECKLIST_KEY,
+  DRIBBLING_CHECKLIST_KEY,
   SCORER_CHECKLIST_KEY,
   loadWorkout,
   saveWorkout,
@@ -11,8 +12,19 @@ import {
   scorerMinutes,
   scorerSections,
   scorerTaskIds,
+  workoutIds,
   workoutMeta,
 } from "./workouts";
+import {
+  DRIBBLING_COACH,
+  DRIBBLING_VIDEO_CHANNEL,
+  DRIBBLING_VIDEO_TITLE,
+  DRIBBLING_VIDEO_URL,
+  dribblingDrills,
+  dribblingTaskIds,
+  formatTime,
+  videoLink,
+} from "./dribbling";
 import { useChecklist } from "./useChecklist";
 import DrillDemo from "./DrillDemo";
 import TrackerView from "./TrackerView";
@@ -337,6 +349,97 @@ function ScorerView() {
     </div>
   );
 }
+function DribblingView() {
+  const { data, blocked, notice, setNotice, toggle, clear } = useChecklist(
+    DRIBBLING_CHECKLIST_KEY,
+    dribblingTaskIds,
+  );
+  const checked = dribblingTaskIds.filter((id) => data.checks[id]).length;
+  return (
+    <div role="tabpanel" id="panel-dribbling" aria-labelledby="tab-dribbling">
+      <section className="intro">
+        <div className="row">
+          <span className="date">{data.date}</span>
+          <span aria-live="polite" className="progress">
+            {checked} / {dribblingTaskIds.length} checked
+          </span>
+        </div>
+        <h2>5-minute ball handling.</h2>
+        <p>
+          Seven drills from a beginner workout: pound dribble, figure eight, V
+          dribble, in-and-out, between the legs, behind the back, plus a bonus.
+          Low and wide, eyes up, and extra time on your weak hand.
+        </p>
+        <p className="small">
+          Saved on this device. A fresh checklist each day.
+        </p>
+      </section>
+      {blocked && (
+        <div role="alert" className="notice">
+          This device could not read or save the checklist. Existing data is
+          left untouched. Your checks may not last after closing the app.
+        </div>
+      )}
+      {notice && (
+        <p role="status" className="notice">
+          {notice}
+        </p>
+      )}
+      <section className="card external-example video-source">
+        <a
+          href={DRIBBLING_VIDEO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          referrerPolicy="no-referrer"
+        >
+          Watch the full workout ↗
+        </a>
+        <small>
+          Based on “{DRIBBLING_VIDEO_TITLE}” by {DRIBBLING_VIDEO_CHANNEL} with{" "}
+          {DRIBBLING_COACH}. Opens YouTube; needs internet. Drills and order
+          follow the video.
+        </small>
+      </section>
+      {dribblingDrills.map((drill) => (
+        <section className="card" key={drill.title}>
+          <div className="section-head">
+            <span className="step">{drill.step}</span>
+            <h2>{drill.title}</h2>
+            {drill.tag && <span className="tag">{drill.tag}</span>}
+          </div>
+          <p className="muted">{drill.intro}</p>
+          {drill.tasks.map((task) => (
+            <Task
+              key={task.id}
+              id={task.id}
+              title={task.title}
+              hint={task.hint}
+              checked={data.checks[task.id]}
+              onToggle={toggle}
+            />
+          ))}
+          <div className="external-example">
+            <a
+              href={videoLink(drill.start)}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+            >
+              Watch this drill · {formatTime(drill.start)} ↗
+            </a>
+          </div>
+        </section>
+      ))}
+      <Closing
+        confirmMessage="Clear all of today’s Dribbling checkboxes? This only resets Jayce The Champion on this device."
+        onClear={() => {
+          clear();
+          setNotice("Today’s checklist is clear. Start whenever you’re ready.");
+        }}
+      />
+    </div>
+  );
+}
 export default function App() {
   const [workout, setWorkout] = useState(loadWorkout);
   useEffect(() => {
@@ -362,7 +465,7 @@ export default function App() {
           role="tablist"
           aria-label="Choose a workout"
         >
-          {(["fundamentals", "scorer", "tracker"] as const).map((id) => (
+          {workoutIds.map((id) => (
             <button
               key={id}
               type="button"
@@ -382,6 +485,8 @@ export default function App() {
           <FundamentalsView />
         ) : workout === "scorer" ? (
           <ScorerView />
+        ) : workout === "dribbling" ? (
+          <DribblingView />
         ) : (
           <TrackerView />
         )}

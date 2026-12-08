@@ -26,6 +26,7 @@ it("adds a third Assessments tab and leaves both workouts intact", () => {
   expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual([
     "Fundamentals",
     "45-Min Scorer",
+    "Dribbling",
     "Assessments",
   ]);
   expect(screen.getAllByRole("checkbox")).toHaveLength(20);
