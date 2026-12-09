@@ -1,10 +1,10 @@
 {
-  "id": "/jayce-the-champion/",
+  "id": "/mamba-mentality/",
   "name": "Mamba Mentality",
   "short_name": "Mamba Mentality",
   "description": "Simple on-device basketball practice. Progress, not pressure.",
-  "start_url": "/jayce-the-champion/",
-  "scope": "/jayce-the-champion/",
+  "start_url": "/mamba-mentality/",
+  "scope": "/mamba-mentality/",
   "display": "standalone",
   "background_color": "#f4f6f5",
   "theme_color": "#f4f6f5",

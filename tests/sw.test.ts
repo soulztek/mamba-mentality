@@ -14,7 +14,7 @@ function worker() {
   const context = {
     URL,
     self: {
-      registration: { scope: "https://example.test/jayce-the-champion/" },
+      registration: { scope: "https://example.test/mamba-mentality/" },
       addEventListener: (name: string, fn: any) => (listeners[name] = fn),
       skipWaiting: vi.fn(),
       clients: { claim: vi.fn() },
@@ -48,8 +48,8 @@ it("ignores unrelated paths, origins and non-GET requests", () => {
   const w = worker();
   for (const [url, method] of [
     ["https://example.test/golf-plan/", "GET"],
-    ["https://elsewhere.test/jayce-the-champion/", "GET"],
-    ["https://example.test/jayce-the-champion/", "POST"],
+    ["https://elsewhere.test/mamba-mentality/", "GET"],
+    ["https://example.test/mamba-mentality/", "POST"],
   ])
     w.listeners.fetch({
       request: { url, method, mode: "navigate" },
@@ -62,7 +62,7 @@ it("falls back to its own cached shell for offline navigation", async () => {
   let pending: Promise<unknown> = Promise.resolve();
   w.listeners.fetch({
     request: {
-      url: "https://example.test/jayce-the-champion/",
+      url: "https://example.test/mamba-mentality/",
       method: "GET",
       mode: "navigate",
     },
@@ -70,7 +70,7 @@ it("falls back to its own cached shell for offline navigation", async () => {
   });
   expect(await pending).toBe("offline-shell");
   expect(w.match).toHaveBeenCalledWith(
-    "https://example.test/jayce-the-champion/index.html",
+    "https://example.test/mamba-mentality/index.html",
   );
 });
 it("uses only its own known cached asset, not arbitrary requests", async () => {
@@ -78,7 +78,7 @@ it("uses only its own known cached asset, not arbitrary requests", async () => {
   let pending: Promise<unknown> = Promise.resolve();
   w.listeners.fetch({
     request: {
-      url: "https://example.test/jayce-the-champion/assets/app.js",
+      url: "https://example.test/mamba-mentality/assets/app.js",
       method: "GET",
     },
     respondWith: (p: Promise<unknown>) => (pending = p),
@@ -87,7 +87,7 @@ it("uses only its own known cached asset, not arbitrary requests", async () => {
   expect(w.fetch).not.toHaveBeenCalled();
   w.listeners.fetch({
     request: {
-      url: "https://example.test/jayce-the-champion/unknown",
+      url: "https://example.test/mamba-mentality/unknown",
       method: "GET",
     },
     respondWith: w.respond,

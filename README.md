@@ -85,13 +85,13 @@ npm run build
 npm run preview
 ```
 
-Preview URL: **http://localhost:4176/jayce-the-champion/**. If a preview is already running there, reuse it; do not kill unrelated processes. `npm run dev -- --port 4176 --strictPort` is another option.
+Preview URL: **http://localhost:4176/mamba-mentality/**. If a preview is already running there, reuse it; do not kill unrelated processes. `npm run dev -- --port 4176 --strictPort` is another option.
 
 Build runs strict TypeScript, Vite, then generates the scoped service worker. Tests cover the workout switcher, both checklists, fixed five-make wording, left/right coverage, keyboard operation, independent persistence, safe reset/migration/date rollover/corruption, reused scorer demos and links, every GIF/poster/tip mapping, play/pause and reduced motion, media metadata, and service-worker cache/path isolation. Retained legacy-model tests protect the older data model used by migration. `npm audit` checks dependency advisories.
 
 ## Hosting and offline
 
-The Vite base and manifest scope are `/jayce-the-champion/`. Production files are generated in `dist/`. For GitHub Pages branch hosting, copy the complete dist contents to `docs/`, add `docs/.nojekyll`, and set Pages to the main branch’s `/docs` directory. Rebuild/copy again after changing the app or media. Do not publish node_modules, credentials, or private files.
+The Vite base and manifest scope are `/mamba-mentality/`. Production files are generated in `dist/`. For GitHub Pages branch hosting, copy the complete dist contents to `docs/`, add `docs/.nojekyll`, and set Pages to the main branch’s `/docs` directory. Rebuild/copy again after changing the app or media. Do not publish node_modules, credentials, or private files.
 
 The build precaches its local HTML, JS, CSS, icons, manifest, all GIFs and posters. Its service worker only handles GET requests within its own origin/path and only deletes caches beginning `jayce-champion-`. No other apps’ storage or caches are reset. After one successful online load and worker activation, the app can load offline. Install through Chrome → Install app/Add to Home screen, or Safari → Share → Add to Home Screen. A phone cannot use another computer’s localhost; it needs a published HTTPS URL.
 

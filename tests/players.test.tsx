@@ -48,8 +48,8 @@ it("is renamed to Mamba Mentality everywhere a person can see it", () => {
   expect(manifest.name).toBe("Mamba Mentality");
   expect(manifest.short_name).toBe("Mamba Mentality");
   // The link and installed home-screen app keep working.
-  expect(manifest.start_url).toBe("/jayce-the-champion/");
-  expect(manifest.id).toBe("/jayce-the-champion/");
+  expect(manifest.start_url).toBe("/mamba-mentality/");
+  expect(manifest.id).toBe("/mamba-mentality/");
   expect(readFileSync("public/icons/ball.svg", "utf8")).not.toContain("JTC");
 });
 
