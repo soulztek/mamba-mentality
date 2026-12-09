@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { dayKey, stations, moves, cue, warmups } from "./model";
+import { dayKey, stations, moves, cue, warmups, DATA_KEY } from "./model";
 import {
   CHECKLIST_KEY,
   DRIBBLING_CHECKLIST_KEY,
@@ -28,6 +28,13 @@ import {
 import { useChecklist } from "./useChecklist";
 import DrillDemo from "./DrillDemo";
 import TrackerView from "./TrackerView";
+import {
+  scopedKey,
+  savePlayers,
+  loadPlayers,
+  type PlayersStore,
+} from "./players";
+import PlayerHome from "./PlayerHome";
 const moveIds = ["crossover", "double-crossover", "in-and-out"];
 const warmupIds = ["march", "lateral", "ankle", "squat", "dribble"];
 function Task({
@@ -85,10 +92,12 @@ function Closing({
     </section>
   );
 }
-function FundamentalsView() {
+type PlayerProps = { playerId: string; playerName: string };
+function FundamentalsView({ playerId, playerName }: PlayerProps) {
   const { data, blocked, notice, setNotice, toggle, clear } = useChecklist(
-    CHECKLIST_KEY,
+    scopedKey(CHECKLIST_KEY, playerId),
     taskIds,
+    scopedKey(DATA_KEY, playerId),
   );
   const checked = taskIds.filter((id) => data.checks[id]).length;
   return (
@@ -225,7 +234,7 @@ function FundamentalsView() {
         </section>
       ))}
       <Closing
-        confirmMessage="Clear all of today’s Fundamentals checkboxes? This only resets Jayce The Champion on this device."
+        confirmMessage={`Clear all of today’s Fundamentals checkboxes for ${playerName}? This only changes this device.`}
         onClear={() => {
           clear();
           setNotice("Today’s checklist is clear. Start whenever you’re ready.");
@@ -234,9 +243,9 @@ function FundamentalsView() {
     </div>
   );
 }
-function ScorerView() {
+function ScorerView({ playerId, playerName }: PlayerProps) {
   const { data, blocked, notice, setNotice, toggle, clear } = useChecklist(
-    SCORER_CHECKLIST_KEY,
+    scopedKey(SCORER_CHECKLIST_KEY, playerId),
     scorerTaskIds,
   );
   const checked = scorerTaskIds.filter((id) => data.checks[id]).length;
@@ -340,7 +349,7 @@ function ScorerView() {
         ),
       )}
       <Closing
-        confirmMessage="Clear all of today’s 45-Min Scorer checkboxes? This only resets Jayce The Champion on this device."
+        confirmMessage={`Clear all of today’s 45-Min Scorer checkboxes for ${playerName}? This only changes this device.`}
         onClear={() => {
           clear();
           setNotice("Today’s checklist is clear. Start whenever you’re ready.");
@@ -349,9 +358,9 @@ function ScorerView() {
     </div>
   );
 }
-function DribblingView() {
+function DribblingView({ playerId, playerName }: PlayerProps) {
   const { data, blocked, notice, setNotice, toggle, clear } = useChecklist(
-    DRIBBLING_CHECKLIST_KEY,
+    scopedKey(DRIBBLING_CHECKLIST_KEY, playerId),
     dribblingTaskIds,
   );
   const checked = dribblingTaskIds.filter((id) => data.checks[id]).length;
@@ -449,7 +458,7 @@ function DribblingView() {
         </section>
       ))}
       <Closing
-        confirmMessage="Clear all of today’s Dribbling checkboxes? This only resets Jayce The Champion on this device."
+        confirmMessage={`Clear all of today’s Dribbling checkboxes for ${playerName}? This only changes this device.`}
         onClear={() => {
           clear();
           setNotice("Today’s checklist is clear. Start whenever you’re ready.");
@@ -460,9 +469,23 @@ function DribblingView() {
 }
 export default function App() {
   const [workout, setWorkout] = useState(loadWorkout);
+  const [store, setStore] = useState<PlayersStore>(loadPlayers);
+  const [activeId, setActiveId] = useState<string | null>(null);
   useEffect(() => {
     saveWorkout(workout);
   }, [workout]);
+  const player = store.players.find((p) => p.id === activeId) ?? null;
+  function change(next: PlayersStore) {
+    savePlayers(next);
+    setStore(next);
+    if (activeId && !next.players.some((p) => p.id === activeId))
+      setActiveId(null);
+  }
+  function start(id: string, base: PlayersStore = store) {
+    change({ ...base, lastId: id });
+    setActiveId(id);
+    window.scrollTo(0, 0);
+  }
   return (
     <>
       <header>
@@ -474,39 +497,61 @@ export default function App() {
             height="46"
           />
           <div>
-            <h1>Jayce The Champion</h1>
-            <p>{workoutMeta[workout].subtitle}</p>
+            <h1>Mamba Mentality</h1>
+            <p>
+              {player
+                ? workoutMeta[workout].subtitle
+                : "Progress, not pressure."}
+            </p>
           </div>
-        </div>
-        <div
-          className="workout-switch"
-          role="tablist"
-          aria-label="Choose a workout"
-        >
-          {workoutIds.map((id) => (
+          {player && (
             <button
-              key={id}
               type="button"
-              role="tab"
-              id={`tab-${id}`}
-              aria-selected={workout === id}
-              aria-controls={`panel-${id}`}
-              onClick={() => setWorkout(id)}
+              className="player-chip"
+              aria-label={`Training as ${player.name}. Switch player`}
+              onClick={() => {
+                setActiveId(null);
+                window.scrollTo(0, 0);
+              }}
             >
-              {workoutMeta[id].label}
+              <span>{player.name}</span>
+              <small>Switch</small>
             </button>
-          ))}
+          )}
         </div>
+        {player && (
+          <div
+            className="workout-switch"
+            role="tablist"
+            aria-label="Choose a workout"
+          >
+            {workoutIds.map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`tab-${id}`}
+                aria-selected={workout === id}
+                aria-controls={`panel-${id}`}
+                onClick={() => setWorkout(id)}
+              >
+                {workoutMeta[id].label}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
-      <main>
-        {workout === "fundamentals" ? (
-          <FundamentalsView />
+      <main key={player?.id ?? "home"}>
+        {!player ? (
+          <PlayerHome store={store} onChange={change} onStart={start} />
+        ) : workout === "fundamentals" ? (
+          <FundamentalsView playerId={player.id} playerName={player.name} />
         ) : workout === "scorer" ? (
-          <ScorerView />
+          <ScorerView playerId={player.id} playerName={player.name} />
         ) : workout === "dribbling" ? (
-          <DribblingView />
+          <DribblingView playerId={player.id} playerName={player.name} />
         ) : (
-          <TrackerView />
+          <TrackerView playerId={player.id} />
         )}
       </main>
     </>

@@ -157,7 +157,7 @@ export function parseStore(raw: string): Store {
     !v.history.every(validSession)
   )
     throw new Error(
-      "This is not a valid Jayce The Champion backup. No data changed.",
+      "This is not a valid Mamba Mentality backup. No data changed.",
     );
   // Copy only known fields; never merge imported objects into application settings.
   const clean = (s: Session): Session => ({

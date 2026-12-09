@@ -134,19 +134,25 @@ export function parseTracker(raw: string): TrackerStore {
   }
   return { version: 1, entries };
 }
-export function loadTracker(): { entries: TrackerEntry[]; corrupt: boolean } {
+export function loadTracker(key: string = TRACKER_KEY): {
+  entries: TrackerEntry[];
+  corrupt: boolean;
+} {
   try {
-    const raw = localStorage.getItem(TRACKER_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return { entries: [], corrupt: false };
     return { entries: parseTracker(raw).entries, corrupt: false };
   } catch {
     return { entries: [], corrupt: true };
   }
 }
-export function saveTracker(entries: TrackerEntry[]): boolean {
+export function saveTracker(
+  entries: TrackerEntry[],
+  key: string = TRACKER_KEY,
+): boolean {
   try {
     const store: TrackerStore = { version: 1, entries };
-    localStorage.setItem(TRACKER_KEY, JSON.stringify(store));
+    localStorage.setItem(key, JSON.stringify(store));
     return true;
   } catch {
     return false;

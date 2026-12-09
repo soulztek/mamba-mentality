@@ -1,4 +1,4 @@
-# Jayce The Champion
+# Mamba Mentality
 
 A simple, standalone basketball practice website/PWA. Light background, rounded cards, quiet green accents inspired by Golf Speed Plan; original basketball/JTC artwork. No golf photos, logos, or private data copied.
 
@@ -96,3 +96,11 @@ The Vite base and manifest scope are `/jayce-the-champion/`. Production files ar
 The build precaches its local HTML, JS, CSS, icons, manifest, all GIFs and posters. Its service worker only handles GET requests within its own origin/path and only deletes caches beginning `jayce-champion-`. No other apps’ storage or caches are reset. After one successful online load and worker activation, the app can load offline. Install through Chrome → Install app/Add to Home screen, or Safari → Share → Add to Home Screen. A phone cannot use another computer’s localhost; it needs a published HTTPS URL.
 
 Manual real-device/browser QA remains necessary: 320/360/390px layout and zoom, all checkboxes reachable, demonstration readability and playback, reduced motion, install icon/standalone mode, offline reload and update. Automated checks and contact sheets are not browser/device QA.
+
+
+## Mamba Mentality: players, quote, export
+
+- Renamed from "Jayce The Champion". The repo name, URL and installed home-screen app are unchanged.
+- **Players.** The opening page asks "Who's training?" with saved first names/nicknames and a "+ Add player" button. Every log and daily checklist is stored per player in this browser's localStorage (keys end in `::<playerId>`). No accounts, passwords, analytics or servers. Old single-player data is copied once into a "Jayce" player; the old keys are left in place.
+- **Manage players & logs** (opening page): rename, delete (with confirm), export one player or all players as a JSON file, and import such a file on another phone. Importing a name that already exists merges assessment entries without duplicates.
+- **Quote.** The opening page shows one verified Kobe Bryant quote, rotating daily (see `src/quotes.ts`, each with its source). Only add quotes whose exact wording is confirmed in a primary or reputable source.

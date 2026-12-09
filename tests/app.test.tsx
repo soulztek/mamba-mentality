@@ -1,7 +1,7 @@
 import { it, expect, vi } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import App from "../src/App";
+import { renderApp, jk } from "./helpers";
 import {
   CHECKLIST_KEY,
   SCORER_CHECKLIST_KEY,
@@ -15,9 +15,9 @@ import {
 } from "../src/checklist";
 import { DATA_KEY, UI_KEY, freshStore, dayKey } from "../src/model";
 it("opens on the Fundamentals workout: 20 checkboxes, fixed Make 5, and no counters, goals or account forms", () => {
-  render(<App />);
+  renderApp();
   expect(
-    screen.getByRole("heading", { level: 1, name: "Jayce The Champion" }),
+    screen.getByRole("heading", { level: 1, name: "Mamba Mentality" }),
   ).toBeVisible();
   expect(screen.getByText("Workout 1: Fundamentals")).toBeVisible();
   expect(screen.getAllByRole("checkbox")).toHaveLength(20);
@@ -36,20 +36,20 @@ it("opens on the Fundamentals workout: 20 checkboxes, fixed Make 5, and no count
   );
 });
 it("retains checked tasks on reload", () => {
-  const r = render(<App />);
+  const r = renderApp();
   fireEvent.click(screen.getByLabelText("2 feet · Make 5"));
   fireEvent.click(screen.getByLabelText("Warm-up done"));
   expect(screen.getByText("2 / 20 checked")).toBeVisible();
   r.unmount();
-  render(<App />);
+  renderApp();
   expect(screen.getByLabelText("2 feet · Make 5")).toBeChecked();
   expect(screen.getByLabelText("Warm-up done")).toBeChecked();
 });
 it("every layup and pull-up has left/right independent checks", () => {
-  render(<App />);
+  renderApp();
   const checks = screen.getAllByRole("checkbox");
   checks.slice(8).forEach((el) => fireEvent.click(el));
-  const saved = parseChecklist(localStorage.getItem(CHECKLIST_KEY)!);
+  const saved = parseChecklist(localStorage.getItem(jk(CHECKLIST_KEY))!);
   expect(taskIds.slice(8).every((id) => saved.checks[id])).toBe(true);
   expect(saved.checks.s0).toBe(false);
   expect(screen.getAllByLabelText("Right side · Make 5")).toHaveLength(6);
@@ -57,7 +57,7 @@ it("every layup and pull-up has left/right independent checks", () => {
 });
 it("supports keyboard checkbox toggling", async () => {
   const u = userEvent.setup();
-  render(<App />);
+  renderApp();
   const c = screen.getByLabelText("2 feet · Make 5");
   c.focus();
   await u.keyboard(" ");
@@ -67,8 +67,8 @@ it("supports keyboard checkbox toggling", async () => {
 });
 it("clear-today needs confirmation and never touches golf data or old saved counters", () => {
   localStorage.setItem("golf-speed-plan", "keep");
-  localStorage.setItem(DATA_KEY, "old-data");
-  render(<App />);
+  localStorage.setItem(jk(DATA_KEY), "old-data");
+  renderApp();
   fireEvent.click(screen.getByLabelText("Warm-up done"));
   vi.mocked(window.confirm).mockReturnValueOnce(false);
   fireEvent.click(screen.getByRole("button", { name: "Clear today’s checks" }));
@@ -76,34 +76,34 @@ it("clear-today needs confirmation and never touches golf data or old saved coun
   fireEvent.click(screen.getByRole("button", { name: "Clear today’s checks" }));
   expect(screen.getByLabelText("Warm-up done")).not.toBeChecked();
   expect(localStorage.getItem("golf-speed-plan")).toBe("keep");
-  expect(localStorage.getItem(DATA_KEY)).toBe("old-data");
+  expect(localStorage.getItem(jk(DATA_KEY))).toBe("old-data");
 });
 it("automatically gives a fresh local-date checklist after midnight", () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2026, 10, 8, 23, 59, 58));
-  render(<App />);
+  renderApp();
   fireEvent.click(screen.getByLabelText("Warm-up done"));
   act(() => vi.advanceTimersByTime(10000));
   expect(screen.getByLabelText("Warm-up done")).not.toBeChecked();
-  expect(parseChecklist(localStorage.getItem(CHECKLIST_KEY)!).date).toBe(
+  expect(parseChecklist(localStorage.getItem(jk(CHECKLIST_KEY))!).date).toBe(
     "2026-11-09",
   );
 });
 it("resets past-day checks on reload and focus", () => {
   const data = freshChecklist("2026-01-01");
   data.checks.s0 = true;
-  localStorage.setItem(CHECKLIST_KEY, JSON.stringify(data));
-  render(<App />);
+  localStorage.setItem(jk(CHECKLIST_KEY), JSON.stringify(data));
+  renderApp();
   expect(screen.getByLabelText("2 feet · Make 5")).not.toBeChecked();
-  expect(parseChecklist(localStorage.getItem(CHECKLIST_KEY)!).date).toBe(
+  expect(parseChecklist(localStorage.getItem(jk(CHECKLIST_KEY))!).date).toBe(
     dayKey(),
   );
 });
 it("preserves corrupt checklist storage rather than silently overwriting", () => {
-  localStorage.setItem(CHECKLIST_KEY, "bad");
-  render(<App />);
+  localStorage.setItem(jk(CHECKLIST_KEY), "bad");
+  renderApp();
   expect(screen.getByRole("alert")).toHaveTextContent("could not read or save");
-  expect(localStorage.getItem(CHECKLIST_KEY)).toBe("bad");
+  expect(localStorage.getItem(jk(CHECKLIST_KEY))).toBe("bad");
 });
 it("migrates only today's old counters at or over five and all-done warm-up", () => {
   const old = freshStore();
@@ -111,18 +111,22 @@ it("migrates only today's old counters at or over five and all-done warm-up", ()
   old.current.counts.s1 = 4;
   old.current.counts["layup-0-left"] = 8;
   old.current.warmup.fill(true);
-  localStorage.setItem(DATA_KEY, JSON.stringify(old));
-  render(<App />);
+  localStorage.setItem(jk(DATA_KEY), JSON.stringify(old));
+  renderApp();
   expect(screen.getByLabelText("2 feet · Make 5")).toBeChecked();
   expect(screen.getByLabelText("4 feet · Make 5")).not.toBeChecked();
   expect(screen.getByLabelText("Warm-up done")).toBeChecked();
   expect(
-    parseChecklist(localStorage.getItem(CHECKLIST_KEY)!).checks["layup-0-left"],
+    parseChecklist(localStorage.getItem(jk(CHECKLIST_KEY))!).checks[
+      "layup-0-left"
+    ],
   ).toBe(true);
-  expect(JSON.parse(localStorage.getItem(DATA_KEY)!).current.counts.s1).toBe(4);
+  expect(
+    JSON.parse(localStorage.getItem(jk(DATA_KEY))!).current.counts.s1,
+  ).toBe(4);
 });
 it("keeps demonstrations collapsed and static until explicitly played", () => {
-  render(<App />);
+  renderApp();
   expect(screen.getByAltText(/Side-view shooting diagram/)).not.toBeVisible();
   const summary = screen.getByText("Show shooting demo & tips");
   fireEvent.click(summary);
@@ -146,7 +150,7 @@ it("rejects malformed checklist schema and drops unknown fields", () => {
 });
 
 it("switches to the 45-minute scorer plan with timed sections and Make 5 checks", () => {
-  render(<App />);
+  renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "45-Min Scorer" }));
   expect(screen.getByText("Workout 2: 45-Min Scorer")).toBeVisible();
   expect(
@@ -185,13 +189,13 @@ it("switches to the 45-minute scorer plan with timed sections and Make 5 checks"
   expect(screen.queryByRole("timer")).not.toBeInTheDocument();
 });
 it("keeps Fundamentals and 45-Min Scorer checks independent and remembers the selected workout", () => {
-  const r = render(<App />);
+  const r = renderApp();
   fireEvent.click(screen.getByLabelText("2 feet · Make 5"));
   fireEvent.click(screen.getByRole("tab", { name: "45-Min Scorer" }));
   fireEvent.click(screen.getByLabelText("Left corner · Make 5"));
   expect(screen.getByText("1 / 24 checked")).toBeVisible();
   r.unmount();
-  render(<App />);
+  renderApp();
   expect(screen.getByRole("tab", { name: "45-Min Scorer" })).toHaveAttribute(
     "aria-selected",
     "true",
@@ -200,17 +204,19 @@ it("keeps Fundamentals and 45-Min Scorer checks independent and remembers the se
   fireEvent.click(screen.getByRole("tab", { name: "Fundamentals" }));
   expect(screen.getByLabelText("2 feet · Make 5")).toBeChecked();
   expect(screen.getByLabelText("Warm-up done")).not.toBeChecked();
-  expect(parseChecklist(localStorage.getItem(CHECKLIST_KEY)!).checks.s0).toBe(
-    true,
-  );
   expect(
-    parseChecklist(localStorage.getItem(SCORER_CHECKLIST_KEY)!, scorerTaskIds)
-      .checks["scorer-spot-left-corner"],
+    parseChecklist(localStorage.getItem(jk(CHECKLIST_KEY))!).checks.s0,
+  ).toBe(true);
+  expect(
+    parseChecklist(
+      localStorage.getItem(jk(SCORER_CHECKLIST_KEY))!,
+      scorerTaskIds,
+    ).checks["scorer-spot-left-corner"],
   ).toBe(true);
 });
 it("clears only the active workout and leaves the other checklist and golf data alone", () => {
   localStorage.setItem("golf-speed-plan", "keep");
-  render(<App />);
+  renderApp();
   fireEvent.click(screen.getByLabelText("Warm-up done"));
   fireEvent.click(screen.getByRole("tab", { name: "45-Min Scorer" }));
   fireEvent.click(screen.getByLabelText("Free throws · Make 5"));
@@ -223,18 +229,20 @@ it("clears only the active workout and leaves the other checklist and golf data 
 it("gives the scorer plan a fresh local-date checklist after midnight", () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2026, 10, 8, 23, 59, 58));
-  render(<App />);
+  renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "45-Min Scorer" }));
   fireEvent.click(screen.getByLabelText("Close form shots · Make 5"));
   act(() => vi.advanceTimersByTime(10000));
   expect(screen.getByLabelText("Close form shots · Make 5")).not.toBeChecked();
   expect(
-    parseChecklist(localStorage.getItem(SCORER_CHECKLIST_KEY)!, scorerTaskIds)
-      .date,
+    parseChecklist(
+      localStorage.getItem(jk(SCORER_CHECKLIST_KEY))!,
+      scorerTaskIds,
+    ).date,
   ).toBe("2026-11-09");
 });
 it("reuses crossover and in-and-out demos on the scorer plan, without inventing links", () => {
-  render(<App />);
+  renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "45-Min Scorer" }));
   expect(screen.getByText("Show crossover attack demos & tips")).toBeVisible();
   expect(screen.getByText("Show in-and-out attack demos & tips")).toBeVisible();

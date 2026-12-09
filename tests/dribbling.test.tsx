@@ -1,6 +1,6 @@
 import { it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import App from "../src/App";
+import { renderApp, jk } from "./helpers";
 import { DRIBBLING_CHECKLIST_KEY, saveWorkout } from "../src/checklist";
 import {
   dribblingDrills,
@@ -53,7 +53,7 @@ it("keeps the four pills in order", () => {
 });
 
 it("shows the new dribbling workout with timestamp links and saves checks separately", () => {
-  render(<App />);
+  renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Dribbling" }));
   expect(screen.getByText("Workout 3: Dribbling")).toBeVisible();
   expect(screen.getAllByRole("checkbox")).toHaveLength(18);
@@ -80,7 +80,7 @@ it("shows the new dribbling workout with timestamp links and saves checks separa
   fireEvent.click(screen.getAllByRole("checkbox")[0]);
   expect(screen.getByText("1 / 18 checked")).toBeVisible();
   expect(
-    JSON.parse(localStorage.getItem(DRIBBLING_CHECKLIST_KEY)!).checks[
+    JSON.parse(localStorage.getItem(jk(DRIBBLING_CHECKLIST_KEY))!).checks[
       dribblingTaskIds[0]
     ],
   ).toBe(true);
@@ -100,7 +100,7 @@ it("starts fresh when old dribbling checks from the previous video are stored", 
     }),
   );
   saveWorkout("dribbling");
-  render(<App />);
+  renderApp();
   expect(screen.getByText("0 / 18 checked")).toBeVisible();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   const panel = screen.getByRole("tabpanel");

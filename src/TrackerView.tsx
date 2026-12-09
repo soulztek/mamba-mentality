@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dayKey } from "./model";
+import { scopedKey } from "./players";
 import {
   MAX_SECONDS,
   buildMonth,
@@ -332,8 +333,9 @@ function Compare({ entries }: { entries: TrackerEntry[] }) {
   );
 }
 
-export default function TrackerView() {
-  const [initial] = useState(loadTracker);
+export default function TrackerView({ playerId }: { playerId: string }) {
+  const storageKey = scopedKey(TRACKER_KEY, playerId);
+  const [initial] = useState(() => loadTracker(storageKey));
   const [entries, setEntries] = useState<TrackerEntry[]>(initial.entries);
   const [corrupt, setCorrupt] = useState(initial.corrupt);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -349,7 +351,7 @@ export default function TrackerView() {
 
   function persist(next: TrackerEntry[]) {
     setEntries(next);
-    setSaveFailed(!saveTracker(next));
+    setSaveFailed(!saveTracker(next, storageKey));
   }
   function scrollToForm() {
     window.setTimeout(
@@ -490,7 +492,7 @@ export default function TrackerView() {
                 )
               ) {
                 try {
-                  localStorage.removeItem(TRACKER_KEY);
+                  localStorage.removeItem(storageKey);
                 } catch {
                   /* ignore */
                 }

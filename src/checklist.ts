@@ -1,4 +1,4 @@
-import { dayKey, DATA_KEY, UI_KEY, stations } from "./model";
+import { dayKey, UI_KEY, stations } from "./model";
 import { isWorkoutId, scorerTaskIds, type WorkoutId } from "./workouts";
 export const CHECKLIST_KEY = "jayce-champion-checklist-v1";
 export const SCORER_CHECKLIST_KEY = "jayce-champion-scorer-checklist-v1";
@@ -58,6 +58,7 @@ export function parseChecklist(
 export function loadChecklist(
   key = CHECKLIST_KEY,
   ids: readonly string[] = taskIds,
+  legacyDataKey?: string,
 ): { data: Checklist; blocked: boolean } {
   try {
     const raw = localStorage.getItem(key);
@@ -68,9 +69,9 @@ export function loadChecklist(
       };
     const data = freshChecklist(dayKey(), ids);
     // One-time migration only: leave old app data intact, and only mark five-make targets met today.
-    if (key === CHECKLIST_KEY)
+    if (legacyDataKey)
       try {
-        const old = JSON.parse(localStorage.getItem(DATA_KEY) || "null");
+        const old = JSON.parse(localStorage.getItem(legacyDataKey) || "null");
         if (old?.current?.date === data.date) {
           for (const id of ids) {
             data.checks[id] =

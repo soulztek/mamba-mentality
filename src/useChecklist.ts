@@ -6,8 +6,12 @@ import {
   loadChecklist,
   type Checklist,
 } from "./checklist";
-export function useChecklist(key: string, ids: readonly string[]) {
-  const [initial] = useState(() => loadChecklist(key, ids));
+export function useChecklist(
+  key: string,
+  ids: readonly string[],
+  legacyDataKey?: string,
+) {
+  const [initial] = useState(() => loadChecklist(key, ids, legacyDataKey));
   const [data, setData] = useState(initial.data);
   const [blocked, setBlocked] = useState(initial.blocked);
   const [notice, setNotice] = useState("");

@@ -1,15 +1,16 @@
 import { it, expect, vi } from "vitest";
 import { render, screen, fireEvent, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import App from "../src/App";
+import { renderApp, jk } from "./helpers";
 import { CHECKLIST_KEY, SCORER_CHECKLIST_KEY } from "../src/checklist";
 import { TRACKER_KEY, spots } from "../src/tracker";
 
 function openTracker() {
-  render(<App />);
+  renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Assessments" }));
 }
-const stored = () => JSON.parse(localStorage.getItem(TRACKER_KEY) ?? "null");
+const stored = () =>
+  JSON.parse(localStorage.getItem(jk(TRACKER_KEY)) ?? "null");
 const spot = (label: string) =>
   screen.getByLabelText(`${label} makes out of 10`);
 const secs = (label: string) => screen.getByLabelText(`${label} seconds`);
@@ -18,11 +19,14 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 function seed(entries: unknown[]) {
-  localStorage.setItem(TRACKER_KEY, JSON.stringify({ version: 1, entries }));
+  localStorage.setItem(
+    jk(TRACKER_KEY),
+    JSON.stringify({ version: 1, entries }),
+  );
 }
 
 it("adds a third Assessments tab and leaves both workouts intact", () => {
-  render(<App />);
+  renderApp();
   expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual([
     "Fundamentals",
     "45-Min Scorer",
@@ -103,7 +107,7 @@ it("needs at least one value, and refuses future dates", async () => {
 
 it("saves a full 13-field entry, persists it locally, and reloads it", async () => {
   const u = userEvent.setup();
-  const r = render(<App />);
+  const r = renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Assessments" }));
   fireEvent.change(screen.getByLabelText("Date"), {
     target: { value: "2026-11-30" },
@@ -133,15 +137,15 @@ it("saves a full 13-field entry, persists it locally, and reloads it", async () 
   expect(within(bests).getByText("6.4s")).toBeVisible();
   expect(within(bests).getByText("31.2s")).toBeVisible();
   r.unmount();
-  render(<App />); // tab choice is remembered
+  renderApp(); // tab choice is remembered
   expect(screen.getByRole("article")).toHaveTextContent("77 / 110 (70%)");
   // independent of workout checks and uses no other storage keys
-  const checks = JSON.parse(localStorage.getItem(CHECKLIST_KEY)!).checks;
+  const checks = JSON.parse(localStorage.getItem(jk(CHECKLIST_KEY))!).checks;
   expect(Object.values(checks).some(Boolean)).toBe(false);
-  expect(localStorage.getItem(SCORER_CHECKLIST_KEY)).toBeNull();
+  expect(localStorage.getItem(jk(SCORER_CHECKLIST_KEY))).toBeNull();
   expect(
     Object.keys(localStorage).filter((k) => k.includes("tracker")),
-  ).toEqual([TRACKER_KEY]);
+  ).toEqual([jk(TRACKER_KEY)]);
 });
 
 it("saves partial sessions as X / Y and lists newest date first", async () => {
@@ -349,10 +353,10 @@ it("compare asks for two saved practices when fewer exist", () => {
 });
 
 it("leaves unreadable tracker data untouched until the user starts fresh", () => {
-  localStorage.setItem(TRACKER_KEY, "garbage");
+  localStorage.setItem(jk(TRACKER_KEY), "garbage");
   openTracker();
   expect(screen.getByRole("alert")).toHaveTextContent(/couldn’t be read/);
-  expect(localStorage.getItem(TRACKER_KEY)).toBe("garbage");
+  expect(localStorage.getItem(jk(TRACKER_KEY))).toBe("garbage");
   fireEvent.click(
     screen.getByRole("button", { name: "Start a fresh tracker" }),
   );

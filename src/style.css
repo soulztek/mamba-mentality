@@ -817,3 +817,176 @@ button:hover {
     width: 44px;
   }
 }
+
+/* Mamba Mentality: opening page and player profiles */
+.player-chip {
+  margin-left: auto;
+  min-height: 44px;
+  min-width: 44px;
+  border: 0;
+  border-radius: 14px;
+  padding: 6px 12px;
+  background: #e7ece8;
+  color: #15683e;
+  display: grid;
+  text-align: right;
+  line-height: 1.15;
+  cursor: pointer;
+  touch-action: manipulation;
+  max-width: 40%;
+}
+.player-chip span {
+  font-weight: 700;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-chip small {
+  font-size: 11px;
+  color: #58665c;
+}
+.home {
+  display: grid;
+  gap: 18px;
+}
+.quote-card {
+  margin: 0;
+  border-radius: 23px;
+  background: linear-gradient(125deg, #173b2b, #13291f);
+  color: white;
+  padding: 24px 22px;
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.quote-card blockquote {
+  margin: 0;
+}
+.quote-card blockquote p {
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+  font-weight: 600;
+}
+.quote-card figcaption {
+  font-size: 12px;
+  color: #c9dccf;
+}
+.picker {
+  display: grid;
+  gap: 14px;
+}
+.player-list,
+.manage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.player-btn {
+  width: 100%;
+  min-height: 56px;
+  border: 2px solid #e7ece8;
+  border-radius: 16px;
+  background: white;
+  color: #14251b;
+  padding: 10px 16px;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: left;
+}
+.player-btn.last {
+  border-color: #238c59;
+}
+.player-btn small {
+  font-size: 11px;
+  font-weight: 600;
+  color: #15683e;
+}
+.home button.soft,
+.home button.solid {
+  min-height: 48px;
+  min-width: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.home button.soft {
+  background: #e7ece8;
+  color: #31443a;
+}
+.home button.solid {
+  background: #157a4a;
+  color: white;
+}
+.home button.danger {
+  color: #a23b27;
+}
+.add-form {
+  display: grid;
+  gap: 8px;
+}
+.add-form label {
+  font-size: 13px;
+  font-weight: 650;
+}
+.add-form input {
+  min-height: 48px;
+  border: 2px solid #d5ddd7;
+  border-radius: 14px;
+  padding: 8px 14px;
+  font-size: 16px;
+  background: white;
+  color: inherit;
+}
+.add-form small,
+.fine {
+  font-size: 12px;
+  color: #58665c;
+}
+.fine {
+  text-align: center;
+}
+.field-error {
+  color: #a23b27;
+  font-size: 13px;
+}
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.manage summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 650;
+  cursor: pointer;
+}
+.manage-list {
+  margin: 12px 0;
+}
+.manage-row {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #e7ece8;
+}
+.backup {
+  margin-top: 8px;
+}
+.manage .notice {
+  margin-top: 12px;
+}
