@@ -23,7 +23,7 @@ import {
   scopedKey,
   type PlayersStore,
 } from "../src/players";
-import { quotes, quoteForDay } from "../src/quotes";
+import { openingQuote } from "../src/quotes";
 
 const entry = (id: string, date: string, made = 7) => ({
   id,
@@ -312,19 +312,17 @@ it("imports a logs file picked on the opening page", async () => {
   );
 });
 
-it("shows only verified Kobe Bryant quotes, with attribution, and rotates daily", () => {
-  expect(quotes.length).toBeGreaterThanOrEqual(1);
-  for (const q of quotes) {
-    expect(q.attribution).toMatch(/^Kobe Bryant/);
-    expect(q.source).toMatch(/https:\/\//);
-  }
-  expect(quotes[0].text).toBe(
-    "The most important thing is to try and inspire people so that they can be great in whatever they want to do.",
+it("shows the Kobe Bryant 'afraid to fail' quote on the opening page, with attribution", () => {
+  expect(openingQuote.text).toBe(
+    "If you’re afraid to fail, then you’re probably going to fail.",
   );
-  const d1 = quoteForDay(new Date(2026, 11, 9));
-  const d2 = quoteForDay(new Date(2026, 11, 10));
-  expect(d1).not.toBe(d2);
-  expect(quoteForDay(new Date(2026, 11, 9))).toBe(d1);
+  expect(openingQuote.attribution).toBe("Kobe Bryant");
+  expect(openingQuote.source).toContain("https://www.gq.com/");
   render(<App />);
+  expect(screen.getByRole("figure")).toHaveTextContent(
+    "“If you’re afraid to fail, then you’re probably going to fail.”",
+  );
   expect(screen.getByRole("figure")).toHaveTextContent("— Kobe Bryant");
+  expect(screen.queryByText(/inspire people/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Rest at the end/)).not.toBeInTheDocument();
 });
