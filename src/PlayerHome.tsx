@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { openingQuote } from "./quotes";
+import { quotes, quoteForDay } from "./quotes";
 import {
   MAX_NAME,
   addPlayer,
@@ -51,7 +51,7 @@ export default function PlayerHome({
   onChange: (next: PlayersStore) => void;
   onStart: (id: string, base?: PlayersStore) => void;
 }) {
-  const quote = openingQuote;
+  const quote = quoteForDay();
   const [adding, setAdding] = useState(store.players.length === 0);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");

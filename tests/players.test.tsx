@@ -23,7 +23,7 @@ import {
   scopedKey,
   type PlayersStore,
 } from "../src/players";
-import { openingQuote } from "../src/quotes";
+import { quotes, quoteForDay } from "../src/quotes";
 
 const entry = (id: string, date: string, made = 7) => ({
   id,
@@ -312,17 +312,22 @@ it("imports a logs file picked on the opening page", async () => {
   );
 });
 
-it("shows the Kobe Bryant 'afraid to fail' quote on the opening page, with attribution", () => {
-  expect(openingQuote.text).toBe(
-    "If you’re afraid to fail, then you’re probably going to fail.",
-  );
-  expect(openingQuote.attribution).toBe("Kobe Bryant");
-  expect(openingQuote.source).toContain("https://www.gq.com/");
+it("rotates three verified Kobe Bryant quotes one per day, with 'afraid to fail' on Dec 9, 2026", () => {
+  expect(quotes).toHaveLength(3);
+  for (const q of quotes) {
+    expect(q.attribution).toMatch(/^Kobe Bryant/);
+    expect(q.source).toMatch(/https:\/\//);
+  }
+  const fail = "If you’re afraid to fail, then you’re probably going to fail.";
+  expect(quotes.map((q) => q.text)).toContain(fail);
+  expect(quoteForDay(new Date(2026, 11, 9)).text).toBe(fail);
+  const three = [9, 10, 11].map((d) => quoteForDay(new Date(2026, 11, d)).text);
+  expect(new Set(three).size).toBe(3);
+  // Repeats every three days.
+  expect(quoteForDay(new Date(2026, 11, 12))).toBe(quotes[0]);
   render(<App />);
   expect(screen.getByRole("figure")).toHaveTextContent(
-    "“If you’re afraid to fail, then you’re probably going to fail.”",
+    `“${quoteForDay().text}”`,
   );
   expect(screen.getByRole("figure")).toHaveTextContent("— Kobe Bryant");
-  expect(screen.queryByText(/inspire people/)).not.toBeInTheDocument();
-  expect(screen.queryByText(/Rest at the end/)).not.toBeInTheDocument();
 });
