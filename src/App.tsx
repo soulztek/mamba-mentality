@@ -26,6 +26,12 @@ import {
   videoLink,
 } from "./dribbling";
 import { useChecklist } from "./useChecklist";
+import {
+  STRETCHING_CHECKLIST_KEY,
+  demoUrl,
+  stretchingGroups,
+  stretchingTaskIds,
+} from "./stretching";
 import DrillDemo from "./DrillDemo";
 import TrackerView from "./TrackerView";
 import {
@@ -467,6 +473,86 @@ function DribblingView({ playerId, playerName }: PlayerProps) {
     </div>
   );
 }
+function StretchingView({ playerId, playerName }: PlayerProps) {
+  const { data, blocked, notice, setNotice, toggle, clear } = useChecklist(
+    scopedKey(STRETCHING_CHECKLIST_KEY, playerId),
+    stretchingTaskIds,
+  );
+  const checked = stretchingTaskIds.filter((id) => data.checks[id]).length;
+  return (
+    <div role="tabpanel" id="panel-stretching" aria-labelledby="tab-stretching">
+      <section className="intro">
+        <div className="row">
+          <span className="date">{data.date}</span>
+          <span aria-live="polite" className="progress">
+            {checked} / {stretchingTaskIds.length} checked
+          </span>
+        </div>
+        <h2>Injury-prevention routine.</h2>
+        <p>
+          Warm up before play, without then with a resistance band, and stretch
+          after practice. About 15 minutes in all.
+        </p>
+        <p className="small">
+          Saved on this device. A fresh checklist each day.
+        </p>
+      </section>
+      {blocked && (
+        <div role="alert" className="notice">
+          This device could not read or save the checklist. Existing data is
+          left untouched. Your checks may not last after closing the app.
+        </div>
+      )}
+      {notice && (
+        <p role="status" className="notice">
+          {notice}
+        </p>
+      )}
+      {stretchingGroups.map((group) => (
+        <section className="stretch-group" key={group.title}>
+          <div className="section-head group-title">
+            <span className="step">{group.step}</span>
+            <h2>{group.title}</h2>
+            <span className="stretch-time">{group.time}</span>
+          </div>
+          <p className="muted">{group.intro}</p>
+          {group.moves.map((move) => (
+            <article className="card stretch-move" key={move.id}>
+              <Task
+                id={move.id}
+                title={move.name}
+                hint={move.amount}
+                checked={data.checks[move.id]}
+                onToggle={toggle}
+              />
+              <p className="tip">
+                <strong>Tip:</strong> {move.tip}
+              </p>
+              <div className="external-example">
+                <a
+                  href={demoUrl(move.videoId)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  referrerPolicy="no-referrer"
+                  aria-label={`Watch demo: ${move.name}${move.demoNote ? ` (${move.demoNote})` : ""}`}
+                >
+                  Watch demo{move.demoNote ? ` · ${move.demoNote}` : ""} ↗
+                </a>
+              </div>
+            </article>
+          ))}
+        </section>
+      ))}
+      <Closing
+        confirmMessage={`Clear all of today’s Stretching checkboxes for ${playerName}? This only changes this device.`}
+        onClear={() => {
+          clear();
+          setNotice("Today’s checklist is clear. Start whenever you’re ready.");
+        }}
+      />
+    </div>
+  );
+}
 export default function App() {
   const [workout, setWorkout] = useState(loadWorkout);
   const [store, setStore] = useState<PlayersStore>(loadPlayers);
@@ -550,6 +636,8 @@ export default function App() {
           <ScorerView playerId={player.id} playerName={player.name} />
         ) : workout === "dribbling" ? (
           <DribblingView playerId={player.id} playerName={player.name} />
+        ) : workout === "stretching" ? (
+          <StretchingView playerId={player.id} playerName={player.name} />
         ) : (
           <TrackerView playerId={player.id} />
         )}

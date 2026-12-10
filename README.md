@@ -104,3 +104,7 @@ Manual real-device/browser QA remains necessary: 320/360/390px layout and zoom, 
 - **Players.** The opening page asks "Who's training?" with saved first names/nicknames and a "+ Add player" button. Every log and daily checklist is stored per player in this browser's localStorage (keys end in `::<playerId>`). No accounts, passwords, analytics or servers. Old single-player data is copied once into a "Jayce" player; the old keys are left in place.
 - **Manage players & logs** (opening page): rename, delete (with confirm), export one player or all players as a JSON file, and import such a file on another phone. Importing a name that already exists merges assessment entries without duplicates.
 - **Quote.** The opening page shows one verified Kobe Bryant quote, rotating daily (see `src/quotes.ts`, each with its source). Only add quotes whose exact wording is confirmed in a primary or reputable source.
+
+## Stretching tab
+
+A fifth tab, between Dribbling and Assessments: a basketball injury-prevention routine with a resistance band. Three groups: before play without the band (5 moves, about 5 min), before play with the band (6 moves, about 7 min), and after practice (5 stretches, about 3 min). Each move has a checkbox, its reps or time, a short tip, and a "Watch demo" link to YouTube (nothing embedded). Checks are saved per player under `mamba-stretching-checklist-v1::<playerId>`, reset daily, and are included in Export/Import logs. On phones the five tabs wrap onto two rows.

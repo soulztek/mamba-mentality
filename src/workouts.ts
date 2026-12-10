@@ -2,6 +2,7 @@ export const workoutIds = [
   "fundamentals",
   "scorer",
   "dribbling",
+  "stretching",
   "tracker",
 ] as const;
 export type WorkoutId = (typeof workoutIds)[number];
@@ -20,6 +21,10 @@ export const workoutMeta: Record<
   dribbling: {
     label: "Dribbling",
     subtitle: "Workout 3: Dribbling",
+  },
+  stretching: {
+    label: "Stretching",
+    subtitle: "Stretching: Injury Prevention",
   },
   tracker: {
     label: "Assessments",

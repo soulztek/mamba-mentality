@@ -12,7 +12,9 @@ import {
   type Checklist,
 } from "./checklist";
 import { DATA_KEY } from "./model";
+
 import { dribblingTaskIds } from "./dribbling";
+import { STRETCHING_CHECKLIST_KEY, stretchingTaskIds } from "./stretching";
 import { scorerTaskIds } from "./workouts";
 import {
   TRACKER_KEY,
@@ -39,6 +41,7 @@ const DATA_BASE_KEYS = [
   CHECKLIST_KEY,
   SCORER_CHECKLIST_KEY,
   DRIBBLING_CHECKLIST_KEY,
+  STRETCHING_CHECKLIST_KEY,
   TRACKER_KEY,
   DATA_KEY,
 ];
@@ -198,6 +201,7 @@ export type PlayerExport = {
     fundamentals?: Checklist;
     scorer?: Checklist;
     dribbling?: Checklist;
+    stretching?: Checklist;
   };
 };
 export type ExportFile = {
@@ -210,6 +214,7 @@ const checklistSources = [
   ["fundamentals", CHECKLIST_KEY, taskIds],
   ["scorer", SCORER_CHECKLIST_KEY, scorerTaskIds],
   ["dribbling", DRIBBLING_CHECKLIST_KEY, dribblingTaskIds],
+  ["stretching", STRETCHING_CHECKLIST_KEY, stretchingTaskIds],
 ] as const;
 
 export function buildExport(

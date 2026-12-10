@@ -990,3 +990,49 @@ button:hover {
 .manage .notice {
   margin-top: 12px;
 }
+
+/* Stretching tab */
+.stretch-group {
+  display: grid;
+  gap: 12px;
+}
+.stretch-time {
+  margin-left: auto;
+  font-size: 12px;
+  color: #58665c;
+}
+.stretch-move .tip {
+  margin: 4px 0 0;
+  padding-left: 2px;
+  font-size: 13px;
+  color: #45564a;
+}
+
+/* Five tabs on a phone: two rows of wrapping pills, nothing cut off or hidden off-screen. */
+.workout-switch {
+  flex-wrap: wrap;
+  border-radius: 26px;
+  min-width: 0;
+}
+.workout-switch button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+@media (max-width: 350px) {
+  .workout-switch button {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+/* Header: let the title shrink/wrap so the player chip always stays on screen. */
+.brand > div {
+  min-width: 0;
+}
+.brand h1 {
+  overflow-wrap: anywhere;
+}
+.player-chip {
+  flex-shrink: 0;
+}
