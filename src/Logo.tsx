@@ -1,14 +1,14 @@
 import { useId } from "react";
-import { BLACK, GOLD, diamond, markFacets, patternLines } from "./logo";
+import { BLUE, WHITE, diamond, markFacets, patternLines } from "./logo";
 
-/** The Mamba Mentality mark, drawn inline (original angular gold "M"). */
+/** The Mamba Mentality mark, drawn inline (original angular white/pale-blue "M"). */
 export function Logo({
   size = 46,
   tile = true,
   className,
 }: {
   size?: number;
-  /** true: black rounded tile with pattern (header). false: gold M only (on dark cards). */
+  /** true: blue rounded tile with pattern (header). false: white/pale-blue M only (on blue hero cards). */
   tile?: boolean;
   className?: string;
 }) {
@@ -32,7 +32,7 @@ export function Logo({
             </clipPath>
           </defs>
           <g clipPath={`url(#${clip})`}>
-            <rect width="512" height="512" fill={BLACK} />
+            <rect width="512" height="512" fill={BLUE} />
             <path
               d={patternLines()}
               stroke="#fff"
@@ -43,11 +43,11 @@ export function Logo({
             <polygon
               points={diamond}
               fill="none"
-              stroke={GOLD}
-              strokeOpacity="0.22"
+              stroke={WHITE}
+              strokeOpacity="0.3"
               strokeWidth="2"
             />
-            <rect width="512" height="6" fill={GOLD} />
+            <rect width="512" height="6" fill={WHITE} />
             <g transform={`translate(${t} ${t}) scale(${s})`}>
               {markFacets.map(([p, f], i) => (
                 <polygon key={i} points={p} fill={f} />

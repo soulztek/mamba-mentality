@@ -1,12 +1,12 @@
 # Mamba Mentality
 
-A simple, standalone basketball practice website/PWA. Clean black, white and gold look (light background, near-black text, black primary buttons and active tab, gold highlights and checks, black hero cards), laid out in the minimal card style of Golf Speed Plan. No golf photos, logos, or private data copied.
+A simple, standalone basketball practice website/PWA. Clean blue and white look (cool off-white background, dark slate text, royal blue primary buttons and active tab, blue highlights and checks, deep blue hero cards), laid out in the minimal card style of Golf Speed Plan. No golf photos, logos, or private data copied.
 
 ### Logo and icons
 
-The mark is an **original** angular, faceted gold "M" on black, drawn in `src/logo.ts` (it is not derived from any brand logo). `npm run icons` (`scripts/make-icons.mjs`, needs Google Chrome) regenerates `public/icons/mark.svg`, `mark-gold.svg`, `icon-192.png`, `icon-512.png`, `maskable-512.png` (mark inside the 80% safe zone) and `apple-touch-icon.png`. The header and opening page draw the same mark inline (`src/Logo.tsx`).
+The mark is an **original** angular, faceted white and pale-blue "M" on royal blue, drawn in `src/logo.ts` (it is not derived from any brand logo). `npm run icons` (`scripts/make-icons.mjs`, needs Google Chrome) regenerates `public/icons/mark.svg`, `mark-white.svg`, `icon-192.png`, `icon-512.png`, `maskable-512.png` (mark inside the 80% safe zone) and `apple-touch-icon.png`. The header and opening page draw the same mark inline (`src/Logo.tsx`).
 
-Palette: black `#0A0A0A`/`#0E0E0D`, gold `#F2C200` (deep `#E0A800`), gold text on light `#7A5900` (AA contrast), page `#F6F6F3`, white cards, gray text `#5B5B56`.
+Palette: royal blue `#1D4ED8` (primary buttons, active tab, checks, links; 6.7:1 on white, AA), deep blue `#1E3A8A` (hero/quote cards, selected-day ring), brighter blue `#2563EB` (hero glow), light blue tints `#EFF6FF` and `#DBEAFE` (badges, highlights, selected states), page `#F6F8FC`, white cards, dark slate text `#0F172A`, gray text `#5B5B56`. Logo: white/pale-blue facets on `#1D4ED8`.
 
 ## Two workouts, five makes, checkboxes
 

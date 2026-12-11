@@ -1,27 +1,30 @@
 /*
- * Mamba Mentality mark: an original, angular, faceted gold "M" on black.
- * Everything is drawn on a 512 x 512 grid. Not derived from any brand logo.
+ * Mamba Mentality mark: an original, angular, faceted "M" in white and pale blue
+ * on deep royal blue. Everything is drawn on a 512 x 512 grid. Not derived from any brand logo.
  */
-export const GOLD = "#F2C200";
-export const GOLD_DEEP = "#E0A800";
-export const GOLD_LIGHT = "#FFD93D";
-export const GOLD_SHADE = "#B88700";
-export const BLACK = "#0A0A0A";
+export const WHITE = "#FFFFFF";
+export const WHITE_SOFT = "#EFF6FF";
+export const BLUE_PALE = "#DBEAFE";
+export const BLUE_LIGHT = "#BFDBFE";
+/** Deep royal blue tile behind the mark. */
+export const BLUE = "#1D4ED8";
+/** Darker blue used for the hero cards. */
+export const BLUE_DARK = "#1E3A8A";
 
 /** Facets of the M: [points, fill]. Light facets catch the light, shaded ones fall away. */
 export const markFacets: ReadonlyArray<readonly [string, string]> = [
   // left pillar: lit left half, deeper right half
-  ["96,376 96,186 132,166 132,376", GOLD_LIGHT],
-  ["132,376 132,166 176,140 176,376", GOLD],
+  ["96,376 96,186 132,166 132,376", WHITE],
+  ["132,376 132,166 176,140 176,376", WHITE_SOFT],
   // left arm of the V
-  ["176,140 256,248 256,350 176,244", GOLD_DEEP],
+  ["176,140 256,248 256,350 176,244", BLUE_PALE],
   // right arm of the V
-  ["336,140 256,248 256,350 336,244", GOLD_SHADE],
+  ["336,140 256,248 256,350 336,244", BLUE_LIGHT],
   // right pillar
-  ["336,376 336,140 380,166 380,376", GOLD_DEEP],
-  ["380,376 380,166 416,186 416,376", GOLD_SHADE],
+  ["336,376 336,140 380,166 380,376", BLUE_PALE],
+  ["380,376 380,166 416,186 416,376", BLUE_LIGHT],
   // sharp top tips of the arms
-  ["176,140 256,248 336,140 296,140 256,194 216,140", GOLD],
+  ["176,140 256,248 336,140 296,140 256,194 216,140", WHITE_SOFT],
 ];
 /** Sharp diamond frame that sits behind the M. */
 export const diamond = "256,64 448,256 256,448 64,256";
@@ -35,7 +38,7 @@ export function patternLines(): string {
 }
 
 export type MarkOptions = {
-  /** Draw the black rounded square + pattern behind the mark. */
+  /** Draw the blue rounded square + pattern behind the mark. */
   background?: boolean;
   /** Corner radius of the background (0 = full-bleed). */
   radius?: number;
@@ -52,10 +55,10 @@ export function markSvg(size = 512, o: MarkOptions = {}): string {
     .map(([p, f]) => `<polygon points="${p}" fill="${f}"/>`)
     .join("");
   const bg = background
-    ? `<rect width="512" height="512" rx="${radius}" fill="${BLACK}"/>` +
+    ? `<rect width="512" height="512" rx="${radius}" fill="${BLUE}"/>` +
       `<path d="${patternLines()}" stroke="#fff" stroke-opacity="${patternOpacity}" stroke-width="1.5" fill="none"/>` +
-      `<polygon points="${diamond}" fill="none" stroke="${GOLD}" stroke-opacity="0.22" stroke-width="2"/>` +
-      `<rect width="512" height="6" fill="${GOLD}"/>`
+      `<polygon points="${diamond}" fill="none" stroke="${WHITE}" stroke-opacity="0.3" stroke-width="2"/>` +
+      `<rect width="512" height="6" fill="${WHITE}"/>`
     : "";
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">` +

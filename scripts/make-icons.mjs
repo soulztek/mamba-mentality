@@ -14,7 +14,7 @@ const files = [
   ["maskable-512.png", 512, { background: true, radius: 0, scale: 0.5 }],
 ];
 writeFileSync(`${out}/mark.svg`, markSvg(512, { background: true, radius: 112, scale: 0.62 }));
-writeFileSync(`${out}/mark-gold.svg`, markSvg(512, { background: false, scale: 1 }));
+writeFileSync(`${out}/mark-white.svg`, markSvg(512, { background: false, scale: 1 }));
 
 const port = 9555;
 const chrome = spawn("google-chrome", ["--headless=new","--no-sandbox","--disable-gpu","--hide-scrollbars",`--remote-debugging-port=${port}`,"--user-data-dir=/tmp/chrome-icons","about:blank"],{stdio:"ignore"});
@@ -28,7 +28,7 @@ ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 for (const [name, size, opts] of files) {
   const svg = markSvg(size, opts);
-  const html = `<!doctype html><body style="margin:0;background:#0A0A0A">${svg}</body>`;
+  const html = `<!doctype html><body style="margin:0;background:#1D4ED8">${svg}</body>`;
   await send("Emulation.setDeviceMetricsOverride", { width: size, height: size, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: "data:text/html;base64," + Buffer.from(html).toString("base64") });
   await sleep(500);
