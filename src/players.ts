@@ -12,6 +12,20 @@ import {
   type Checklist,
 } from "./checklist";
 import { DATA_KEY } from "./model";
+import {
+  ACTIVITY_KEY,
+  GOALS_KEY,
+  countNewDays,
+  loadActivity,
+  loadTargets,
+  mergeDays,
+  sanitizeDays,
+  sanitizeTargets,
+  saveActivity,
+  saveTargets,
+  type ActivityDays,
+  type Targets,
+} from "./activity";
 import { sanitizePin, type PinRecord } from "./pin";
 
 import { dribblingTaskIds } from "./dribbling";
@@ -47,6 +61,8 @@ const DATA_BASE_KEYS = [
   STRETCHING_CHECKLIST_KEY,
   TRACKER_KEY,
   DATA_KEY,
+  ACTIVITY_KEY,
+  GOALS_KEY,
 ];
 export function scopedKey(base: string, playerId: string): string {
   return `${base}::${playerId}`;
@@ -231,6 +247,10 @@ export const MAX_IMPORT_BYTES = 5_000_000;
 export type PlayerExport = {
   name: string;
   tracker: TrackerEntry[];
+  /** Workout days: date -> tabs done. Missing in older files. */
+  activity?: ActivityDays;
+  /** Weekly targets per tab (0-7). Missing in older files. */
+  goals?: Targets;
   checklists: {
     fundamentals?: Checklist;
     scorer?: Checklist;
@@ -270,6 +290,8 @@ export function buildExport(
     players.push({
       name: p.name,
       tracker: loadTracker(scopedKey(TRACKER_KEY, p.id)).entries,
+      activity: loadActivity(p.id).days,
+      goals: loadTargets(p.id),
       checklists,
     });
   }
@@ -336,7 +358,12 @@ export function parseExport(raw: string): ExportFile {
         /* skip unreadable checklist */
       }
     }
-    players.push({ name, tracker, checklists });
+    const entry: PlayerExport = { name, tracker, checklists };
+    if (p.activity && typeof p.activity === "object")
+      entry.activity = sanitizeDays(p.activity);
+    if (p.goals && typeof p.goals === "object")
+      entry.goals = sanitizeTargets(p.goals);
+    players.push(entry);
   }
   if (players.length === 0) throw new Error("That file has no players in it.");
   return {
@@ -351,6 +378,8 @@ export type ImportSummary = {
   added: string[];
   merged: string[];
   entries: number;
+  /** Workout days added to activity logs. */
+  days: number;
   skipped: string[];
 };
 /** New names become new players. A name already on this phone gets the file's assessment entries merged in (existing entries win). */
@@ -363,6 +392,7 @@ export function applyImport(
   const merged: string[] = [];
   const skipped: string[] = [];
   let entries = 0;
+  let days = 0;
   for (const p of file.players) {
     const existing = next.players.find(
       (x) => x.name.toLowerCase() === p.name.toLowerCase(),
@@ -381,6 +411,13 @@ export function applyImport(
         continue;
       }
       entries += fresh.length;
+      // Workout days are merged too (union of tabs); this phone's weekly targets stay as they are.
+      if (p.activity) {
+        const log = loadActivity(existing.id);
+        const added = countNewDays(log.days, p.activity);
+        if (!log.corrupt && added > 0 && saveActivity(existing.id, mergeDays(log.days, p.activity)))
+          days += added;
+      }
       merged.push(existing.name);
       continue;
     }
@@ -392,6 +429,10 @@ export function applyImport(
     try {
       if (p.tracker.length)
         saveTracker(p.tracker, scopedKey(TRACKER_KEY, res.player.id));
+      // Saving the log (even an empty one) also stops the one-time backfill from guessing.
+      if (p.activity && !saveActivity(res.player.id, p.activity))
+        throw new Error("could not save the log");
+      if (p.goals) saveTargets(res.player.id, p.goals);
       for (const [name, base] of checklistSources)
         if (p.checklists[name])
           localStorage.setItem(
@@ -404,8 +445,9 @@ export function applyImport(
     }
     next = { ...res.store, lastId: store.lastId };
     entries += p.tracker.length;
+    days += Object.keys(p.activity ?? {}).length;
     added.push(res.player.name);
   }
   if (next !== store) savePlayers(next);
-  return { store: next, added, merged, entries, skipped };
+  return { store: next, added, merged, entries, days, skipped };
 }

@@ -36,6 +36,7 @@ import {
 } from "./stretching";
 import DrillDemo from "./DrillDemo";
 import TrackerView from "./TrackerView";
+import LogView from "./LogView";
 import {
   scopedKey,
   savePlayers,
@@ -106,6 +107,7 @@ function FundamentalsView({ playerId, playerName }: PlayerProps) {
     scopedKey(CHECKLIST_KEY, playerId),
     taskIds,
     scopedKey(DATA_KEY, playerId),
+    { playerId, tab: "fundamentals" },
   );
   const checked = taskIds.filter((id) => data.checks[id]).length;
   return (
@@ -255,6 +257,8 @@ function ScorerView({ playerId, playerName }: PlayerProps) {
   const { data, blocked, notice, setNotice, toggle, clear } = useChecklist(
     scopedKey(SCORER_CHECKLIST_KEY, playerId),
     scorerTaskIds,
+    undefined,
+    { playerId, tab: "scorer" },
   );
   const checked = scorerTaskIds.filter((id) => data.checks[id]).length;
   return (
@@ -370,6 +374,8 @@ function DribblingView({ playerId, playerName }: PlayerProps) {
   const { data, blocked, notice, setNotice, toggle, clear } = useChecklist(
     scopedKey(DRIBBLING_CHECKLIST_KEY, playerId),
     dribblingTaskIds,
+    undefined,
+    { playerId, tab: "dribbling" },
   );
   const checked = dribblingTaskIds.filter((id) => data.checks[id]).length;
   return (
@@ -479,6 +485,8 @@ function StretchingView({ playerId, playerName }: PlayerProps) {
   const { data, blocked, notice, setNotice, toggle, clear } = useChecklist(
     scopedKey(STRETCHING_CHECKLIST_KEY, playerId),
     stretchingTaskIds,
+    undefined,
+    { playerId, tab: "stretching" },
   );
   const checked = stretchingTaskIds.filter((id) => data.checks[id]).length;
   return (
@@ -639,6 +647,8 @@ export default function App() {
           <DribblingView playerId={player.id} playerName={player.name} />
         ) : workout === "stretching" ? (
           <StretchingView playerId={player.id} playerName={player.name} />
+        ) : workout === "log" ? (
+          <LogView playerId={player.id} playerName={player.name} />
         ) : (
           <TrackerView playerId={player.id} />
         )}

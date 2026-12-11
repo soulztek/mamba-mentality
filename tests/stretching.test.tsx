@@ -59,6 +59,7 @@ it("adds the Stretching tab between Dribbling and Assessments", async () => {
     "Dribbling",
     "Stretching",
     "Assessments",
+    "Log",
   ]);
   fireEvent.click(screen.getByRole("tab", { name: "Stretching" }));
   expect(screen.getByRole("tab", { name: "Stretching" })).toHaveAttribute(

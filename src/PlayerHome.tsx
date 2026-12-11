@@ -1,6 +1,16 @@
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { WeekGoalCard } from "./LogView";
+import {
+  GOAL_TABS,
+  GOAL_TAB_LABEL,
+  MAX_TARGET,
+  loadActivity,
+  loadTargets,
+  saveTargets,
+  type Targets,
+} from "./activity";
 import PinField from "./PinField";
 import {
   PIN_NOTE,
@@ -36,7 +46,8 @@ type Gate =
   | { kind: "forgot"; id: string }
   | { kind: "resetNew"; id: string }
   | { kind: "exportAll"; index: number }
-  | { kind: "parent"; mode: "set" | "change" | "remove" };
+  | { kind: "parent"; mode: "set" | "change" | "remove" }
+  | { kind: "goals"; id: string };
 
 const LOCK_NOTE = <small className="pin-note">{PIN_NOTE}</small>;
 
@@ -85,11 +96,43 @@ export default function PlayerHome({
   const [renameError, setRenameError] = useState("");
   const [message, setMessage] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  /** Keeps the Manage section open when a PIN screen comes and goes. */
+  const [manageOpen, setManageOpen] = useState(false);
+  /** Player whose weekly goal is being edited, with the draft targets. */
+  const [goalsFor, setGoalsFor] = useState<string | null>(null);
+  const [goalDraft, setGoalDraft] = useState<Targets | null>(null);
+  /** Bumped when logs or goals change so the weekly card re-reads them. */
+  const [rev, setRev] = useState(0);
   /** The PIN screen currently shown instead of the picker, if any. */
   const [gate, setGate] = useState<Gate | null>(null);
 
   function update(next: PlayersStore) {
     onChange(next);
+  }
+  const weekPlayer = store.players.find((p) => p.id === store.lastId) ?? null;
+  const weekData = useMemo(
+    () =>
+      weekPlayer
+        ? { days: loadActivity(weekPlayer.id).days, targets: loadTargets(weekPlayer.id) }
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [weekPlayer?.id, rev],
+  );
+  function openGoals(id: string) {
+    setGoalsFor(id);
+    setGoalDraft(loadTargets(id));
+    setMessage("");
+  }
+  function saveGoals(e: React.FormEvent) {
+    e.preventDefault();
+    if (!goalsFor || !goalDraft) return;
+    const p = store.players.find((x) => x.id === goalsFor);
+    if (saveTargets(goalsFor, goalDraft)) {
+      setMessage(`Weekly goal saved for ${p?.name ?? "this player"}.`);
+      setRev((n) => n + 1);
+    } else setMessage("Couldn’t save the weekly goal on this device.");
+    setGoalsFor(null);
+    setGoalDraft(null);
   }
 
   function submitAdd(e: React.FormEvent) {
@@ -125,13 +168,14 @@ export default function PlayerHome({
         throw new Error("That file is too large.");
       const result = applyImport(store, parseExport(await file.text()));
       onChange(result.store);
+      setRev((n) => n + 1);
       const parts = [
         result.added.length && `Added ${result.added.join(", ")}`,
         result.merged.length && `Merged into ${result.merged.join(", ")}`,
         result.skipped.length && `Skipped ${result.skipped.join(", ")}`,
       ].filter(Boolean);
       setMessage(
-        `${parts.join(". ") || "Nothing new to add"}. ${result.entries} assessment ${result.entries === 1 ? "entry" : "entries"} imported.`,
+        `${parts.join(". ") || "Nothing new to add"}. ${result.entries} assessment ${result.entries === 1 ? "entry" : "entries"} and ${result.days} workout ${result.days === 1 ? "day" : "days"} imported.`,
       );
     } catch (e) {
       setMessage(
@@ -187,6 +231,10 @@ export default function PlayerHome({
           }}
           onMessage={setMessage}
           onDelete={doDelete}
+          onGoals={(id) => {
+            setGate(null);
+            openGoals(id);
+          }}
         />
         <p className="fine">
           No accounts. No tracking. Progress, not pressure.
@@ -203,6 +251,14 @@ export default function PlayerHome({
         </blockquote>
         <figcaption>— {quote.attribution}</figcaption>
       </figure>
+
+      {weekPlayer && weekData && (
+        <WeekGoalCard
+          days={weekData.days}
+          targets={weekData.targets}
+          title={`${weekPlayer.name}’s week`}
+        />
+      )}
 
       <section className="card picker" aria-labelledby="who-title">
         <h2 id="who-title">Who’s training?</h2>
@@ -283,7 +339,11 @@ export default function PlayerHome({
         )}
       </section>
 
-      <details className="card manage">
+      <details
+        className="card manage"
+        open={manageOpen}
+        onToggle={(e) => setManageOpen(e.currentTarget.open)}
+      >
         <summary>Manage players &amp; logs</summary>
         <p className="muted">
           Everything is saved only on this phone. To use the logs on another
@@ -326,6 +386,61 @@ export default function PlayerHome({
                       </button>
                     </div>
                   </form>
+                ) : goalsFor === p.id && goalDraft ? (
+                  <form className="add-form goal-edit" onSubmit={saveGoals}>
+                    <strong>Weekly goal for {p.name}</strong>
+                    <p className="muted">
+                      How many days a week for each tab (0 to {MAX_TARGET}).
+                      Use 0 to leave a tab out.
+                    </p>
+                    {GOAL_TABS.map((t) => (
+                      <div className="goal-step" key={t}>
+                        <span id={`goal-${t}`}>{GOAL_TAB_LABEL[t]}</span>
+                        <div className="goal-stepper" role="group" aria-labelledby={`goal-${t}`}>
+                          <button
+                            type="button"
+                            className="soft"
+                            aria-label={`Fewer days for ${GOAL_TAB_LABEL[t]}`}
+                            disabled={goalDraft[t] <= 0}
+                            onClick={() =>
+                              setGoalDraft({ ...goalDraft, [t]: goalDraft[t] - 1 })
+                            }
+                          >
+                            −
+                          </button>
+                          <output aria-label={`${GOAL_TAB_LABEL[t]} days per week`}>
+                            {goalDraft[t]}
+                          </output>
+                          <button
+                            type="button"
+                            className="soft"
+                            aria-label={`More days for ${GOAL_TAB_LABEL[t]}`}
+                            disabled={goalDraft[t] >= MAX_TARGET}
+                            onClick={() =>
+                              setGoalDraft({ ...goalDraft, [t]: goalDraft[t] + 1 })
+                            }
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    <div className="row-actions">
+                      <button type="submit" className="solid">
+                        Save goal
+                      </button>
+                      <button
+                        type="button"
+                        className="soft"
+                        onClick={() => {
+                          setGoalsFor(null);
+                          setGoalDraft(null);
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
                 ) : (
                   <div className="manage-row">
                     <strong>{p.name}</strong>
@@ -343,6 +458,18 @@ export default function PlayerHome({
                         }
                       >
                         Rename
+                      </button>
+                      <button
+                        type="button"
+                        className="soft"
+                        aria-label={`Weekly goal for ${p.name}`}
+                        onClick={() =>
+                          store.parentPin
+                            ? setGate({ kind: "goals", id: p.id })
+                            : openGoals(p.id)
+                        }
+                      >
+                        Goal
                       </button>
                       <button
                         type="button"
@@ -490,6 +617,7 @@ function PinGate({
   onExportAll,
   onMessage,
   onDelete,
+  onGoals,
 }: {
   gate: Gate;
   store: PlayersStore;
@@ -500,6 +628,7 @@ function PinGate({
   onExportAll: () => void;
   onMessage: (m: string) => void;
   onDelete: (id: string) => void;
+  onGoals: (id: string) => void;
 }) {
   const [pin, setPin] = useState("");
   const [again, setAgain] = useState("");
@@ -591,6 +720,10 @@ function PinGate({
         ) {
           onGate({ kind: "resetNew", id: player.id });
         }
+      } else if (gate.kind === "goals" && player) {
+        if (!store.parentPin) return onGoals(player.id);
+        if (await checkAgainst(store.parentPin, saveParentPin))
+          onGoals(player.id);
       } else if (gate.kind === "exportAll") {
         const list = store.players;
         const p = list[gate.index];
@@ -819,6 +952,12 @@ function PinGate({
       </PinShell>
     );
   }
+  if (gate.kind === "goals" && player)
+    return enter(
+      `Weekly goal for ${player.name}`,
+      "Ask a grown-up to type the Parent PIN to change the weekly goal.",
+      store.parentPin,
+    );
   if (gate.kind === "exportAll") {
     const p = store.players[gate.index];
     if (!p) {

@@ -42,13 +42,14 @@ it("follows the 5–10 minute beginner video's drills and chapter times", async 
   );
 });
 
-it("keeps the five pills in order", async () => {
+it("keeps the six pills in order", async () => {
   expect(workoutIds).toEqual([
     "fundamentals",
     "scorer",
     "dribbling",
     "stretching",
     "tracker",
+    "log",
   ]);
   expect(workoutMeta.dribbling.label).toBe("Dribbling");
 });

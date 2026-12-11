@@ -33,6 +33,7 @@ it("adds a third Assessments tab and leaves both workouts intact", async () => {
     "Dribbling",
     "Stretching",
     "Assessments",
+    "Log",
   ]);
   expect(screen.getAllByRole("checkbox")).toHaveLength(20);
   fireEvent.click(screen.getByRole("tab", { name: "45-Min Scorer" }));

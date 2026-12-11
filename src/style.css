@@ -1253,3 +1253,286 @@ a {
 .delta.up {
   background: #dbeafe;
 }
+
+/* ---------- Log: weekly goal, calendar, day detail ---------- */
+:root {
+  --t-fundamentals: #1d4ed8;
+  --t-scorer: #0284c7;
+  --t-dribbling: #6366f1;
+  --t-stretching: #0f766e;
+  --t-assess: #1e3a8a;
+}
+/* Six tabs: a calm 3 x 2 grid on every phone. */
+.workout-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 22px;
+}
+.workout-switch button {
+  padding-left: 6px;
+  padding-right: 6px;
+  min-width: 0;
+}
+.tab-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1d4ed8;
+}
+.tab-dot.t-fundamentals { background: var(--t-fundamentals); }
+.tab-dot.t-scorer { background: var(--t-scorer); }
+.tab-dot.t-dribbling { background: var(--t-dribbling); }
+.tab-dot.t-stretching { background: var(--t-stretching); }
+.tab-dot.t-assess {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--t-assess);
+}
+.week-card {
+  gap: 10px;
+}
+.week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.week-range {
+  font-size: 12px;
+  color: #5b5b56;
+  margin-top: 2px;
+}
+.week-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+.week-ring svg {
+  display: block;
+}
+.week-ring circle {
+  fill: none;
+  stroke-width: 6;
+}
+.week-ring .ring-bg {
+  stroke: #dbeafe;
+}
+.week-ring .ring-fg {
+  stroke: #1d4ed8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease;
+}
+.week-ring span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-size: 17px;
+  font-weight: 750;
+  color: #0f172a;
+  line-height: 1;
+  text-align: center;
+}
+.week-ring span small {
+  font-size: 11px;
+  font-weight: 600;
+  color: #5b5b56;
+}
+.goal-hit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #1d4ed8;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.week-note {
+  font-size: 13px;
+  color: #3b3b37;
+}
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #1d4ed8;
+}
+.goal-list {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.goal-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+}
+.goal-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.goal-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5b5b56;
+  font-variant-numeric: tabular-nums;
+}
+.goal-list li.met .goal-count {
+  color: #1d4ed8;
+}
+.goal-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: #e8eef8;
+  overflow: hidden;
+}
+.goal-bar b {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #1d4ed8;
+}
+.log-view {
+  display: grid;
+  gap: 18px;
+}
+.cal-nav {
+  font: inherit;
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cal-nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.log-day {
+  min-height: 48px;
+  padding-bottom: 8px;
+}
+.log-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.log-dots .tab-dot {
+  width: 5px;
+  height: 5px;
+}
+.log-dots .tab-dot.t-assess {
+  box-shadow: inset 0 0 0 1px var(--t-assess);
+}
+.log-day.has.sel {
+  box-shadow: inset 0 0 0 2px #1e3a8a;
+}
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 11px;
+  color: #5b5b56;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.month-total {
+  font-size: 12px;
+  font-weight: 650;
+  color: #1d4ed8;
+}
+.day-detail h3 small {
+  font-weight: 500;
+  color: #5b5b56;
+}
+.day-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.day-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #eff6ff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.day-list li span {
+  flex: 1;
+}
+.day-list li svg {
+  color: #1d4ed8;
+}
+.day-list .tab-dot {
+  width: 10px;
+  height: 10px;
+}
+/* Weekly goal editor (Manage players & logs) */
+.goal-edit {
+  gap: 10px;
+}
+.goal-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.goal-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.goal-stepper output {
+  min-width: 28px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 750;
+}
+.goal-stepper button {
+  width: 44px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+.goal-stepper button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

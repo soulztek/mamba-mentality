@@ -8,6 +8,14 @@ The mark is an **original** angular, faceted white and pale-blue "M" on royal bl
 
 Palette: royal blue `#1D4ED8` (primary buttons, active tab, checks, links; 6.7:1 on white, AA), deep blue `#1E3A8A` (hero/quote cards, selected-day ring), brighter blue `#2563EB` (hero glow), light blue tints `#EFF6FF` and `#DBEAFE` (badges, highlights, selected states), page `#F6F8FC`, white cards, dark slate text `#0F172A`, gray text `#5B5B56`. Logo: white/pale-blue facets on `#1D4ED8`.
 
+## Workout log, calendar and weekly goal
+
+- **Auto-logging.** A day counts for a player when they check at least one box in Fundamentals, 45-Min Scorer, Dribbling or Stretching. Unchecking every box in a tab (or "Clear today's checks") removes that tab from the day. Dates are the phone's **local** calendar day. Assessments are not a goal tab, but days with a saved assessment show on the calendar (hollow dot), read from the existing assessment log.
+- **Where it lives.** The **Log** tab (sixth tab; the tabs are a tidy 3 x 2 grid) has the weekly goal card, a Monday-first month calendar with previous/next month, and a day detail card. The opening page also shows the last player's week card above "Who's training?".
+- **Weekly goal.** The week runs Monday to Sunday. Default: each of the four tabs once a week. Progress per tab (for example 1/1 with a check), an overall ring, a calm "Week goal hit" when done, and a "weeks in a row" streak once it reaches two. Unmet tabs are never shown in red and missed days are never listed. Parents change targets (0 to 7 days per tab, 0 leaves a tab out) under **Manage players & logs, Goal**. If a Parent PIN is set, it is asked first.
+- **Storage (localStorage, per player, no network).** `mamba-activity-v1::<playerId>` is `{version, backfilled, days: {"YYYY-MM-DD": ["fundamentals", "dribbling", ...]}}`. `mamba-goals-v1::<playerId>` is `{version, targets: {fundamentals, scorer, dribbling, stretching}}`. The first time a player's log is read, it is backfilled once from the existing dated data (the one-day checklists and the first single-player app's sessions); the old keys are never changed.
+- **Export / import.** Each player's JSON export now carries `activity` and `goals` (still no PIN data). Importing merges workout days into a player with the same name (their own goals stay); new players get both. Older export files without these still import.
+
 ## Two workouts, five makes, checkboxes
 
 A simple switch at the top chooses the workout. Each workout has its own checklist, saved separately on this device. No counters, live timers, goals form, accounts, or settings maze. Comfortable range, rest and water whenever needed. You can stop without completing the checklist.
