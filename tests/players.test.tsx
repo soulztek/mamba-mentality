@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../src/App";
-import { renderApp } from "./helpers";
+import {
+  renderApp,
+  TEST_PIN,
+  createPin,
+  enterPin,
+  testPinRecord,
+} from "./helpers";
+
 import {
   CHECKLIST_KEY,
   DRIBBLING_CHECKLIST_KEY,
@@ -36,7 +43,7 @@ const trackerJson = (...entries: unknown[]) =>
   JSON.stringify({ version: 1, entries });
 const read = (k: string) => JSON.parse(localStorage.getItem(k) ?? "null");
 
-it("is renamed to Mamba Mentality everywhere a person can see it", () => {
+it("is renamed to Mamba Mentality everywhere a person can see it", async () => {
   const html = readFileSync("index.html", "utf8");
   expect(html).toContain("<title>Mamba Mentality</title>");
   expect(html).toContain(
@@ -53,7 +60,7 @@ it("is renamed to Mamba Mentality everywhere a person can see it", () => {
   expect(readFileSync("public/icons/ball.svg", "utf8")).not.toContain("JTC");
 });
 
-it("migrates every existing log into a Jayce profile and leaves the old keys untouched", () => {
+it("migrates every existing log into a Jayce profile and leaves the old keys untouched", async () => {
   const old = freshStore();
   old.current.counts.s0 = 5;
   const ck = freshChecklist();
@@ -90,7 +97,11 @@ it("opens Jayce's old data in the app after migration", async () => {
   // Opening page: picker with Jayce, no tabs yet.
   expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /^Jayce/ }));
-  expect(screen.getByLabelText("Warm-up done")).toBeChecked();
+  // Jayce has no PIN yet, so the first open asks to create one.
+  await createPin(TEST_PIN, "Save and start");
+  await waitFor(() =>
+    expect(screen.getByLabelText("Warm-up done")).toBeChecked(),
+  );
   fireEvent.click(screen.getByRole("tab", { name: "Assessments" }));
   expect(screen.getByRole("article")).toHaveTextContent("8");
 });
@@ -105,13 +116,19 @@ it("starts empty on a new phone: quote, who's training, add player", async () =>
   expect(screen.getByText(/Kobe Bryant/)).toBeVisible();
   expect(localStorage.getItem(PLAYERS_KEY)).toBeNull();
   expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
-  // Only a first name or nickname is asked for.
+  // Only a first name or nickname is asked for, then a PIN.
   expect(screen.getByLabelText("First name or nickname")).toBeVisible();
   expect(screen.getAllByRole("textbox")).toHaveLength(1);
-  await u.click(screen.getByRole("button", { name: "Save and start" }));
+  await u.click(screen.getByRole("button", { name: "Next: choose a PIN" }));
   expect(screen.getByRole("alert")).toHaveTextContent("first name or nickname");
   await u.type(screen.getByLabelText("First name or nickname"), "  Marcus  ");
-  await u.click(screen.getByRole("button", { name: "Save and start" }));
+  await u.click(screen.getByRole("button", { name: "Next: choose a PIN" }));
+  await createPin("1357", "Save and start");
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Training as Marcus. Switch player" }),
+    ).toBeVisible(),
+  );
   expect(
     screen.getByRole("button", { name: "Training as Marcus. Switch player" }),
   ).toBeVisible();
@@ -121,7 +138,7 @@ it("starts empty on a new phone: quote, who's training, add player", async () =>
 
 it("keeps every player's logs and checklists separate", async () => {
   const u = userEvent.setup();
-  renderApp();
+  await renderApp();
   fireEvent.click(screen.getByLabelText("Warm-up done"));
   fireEvent.click(screen.getByRole("tab", { name: "Dribbling" }));
   fireEvent.click(screen.getAllByRole("checkbox")[0]);
@@ -129,8 +146,9 @@ it("keeps every player's logs and checklists separate", async () => {
   await u.click(screen.getByRole("button", { name: /Switch player/ }));
   await u.click(screen.getByRole("button", { name: "+ Add player" }));
   await u.type(screen.getByLabelText("First name or nickname"), "Eli");
-  await u.click(screen.getByRole("button", { name: "Save and start" }));
-  expect(screen.getByText("0 / 18 checked")).toBeVisible();
+  await u.click(screen.getByRole("button", { name: "Next: choose a PIN" }));
+  await createPin("1357", "Save and start");
+  await waitFor(() => expect(screen.getByText("0 / 18 checked")).toBeVisible());
   fireEvent.click(screen.getByRole("tab", { name: "Fundamentals" }));
   expect(screen.getByLabelText("Warm-up done")).not.toBeChecked();
   fireEvent.click(screen.getByRole("tab", { name: "Assessments" }));
@@ -143,13 +161,15 @@ it("keeps every player's logs and checklists separate", async () => {
   // Jayce still has his checks.
   await u.click(screen.getByRole("button", { name: /Switch player/ }));
   await u.click(screen.getByRole("button", { name: /^Jayce/ }));
+  await enterPin(TEST_PIN, "Start");
+  await waitFor(() => expect(screen.getByRole("tablist")).toBeVisible());
   fireEvent.click(screen.getByRole("tab", { name: "Fundamentals" }));
   expect(screen.getByLabelText("Warm-up done")).toBeChecked();
   fireEvent.click(screen.getByRole("tab", { name: "Dribbling" }));
   expect(screen.getByText("1 / 18 checked")).toBeVisible();
 });
 
-it("validates names: required, trimmed, unique, and short", () => {
+it("validates names: required, trimmed, unique, and short", async () => {
   const players = [{ id: "a", name: "Jayce" }];
   expect(nameError("   ", players)).toMatch(/first name/);
   expect(nameError("jayce", players)).toMatch(/already/);
@@ -161,29 +181,54 @@ it("validates names: required, trimmed, unique, and short", () => {
 
 it("renames a player, and only deletes after a confirm", async () => {
   const u = userEvent.setup();
-  localStorage.setItem(TRACKER_KEY, trackerJson(entry("a", "2026-12-01")));
+  localStorage.setItem(
+    scopedKey(TRACKER_KEY, "jayce"),
+    trackerJson(entry("a", "2026-12-01")),
+  );
+  localStorage.setItem(
+    PLAYERS_KEY,
+    JSON.stringify({
+      version: 1,
+      players: [{ id: "jayce", name: "Jayce", pin: await testPinRecord() }],
+      lastId: "jayce",
+    }),
+  );
   render(<App />);
   await u.click(screen.getByText("Manage players & logs"));
   await u.click(screen.getByRole("button", { name: "Rename Jayce" }));
-  const box = screen.getByLabelText("New name for Jayce");
+  // Rename needs the player's PIN.
+  await enterPin(TEST_PIN, "Continue");
+  const box = await screen.findByLabelText("New name for Jayce");
   await u.clear(box);
   await u.type(box, "J-Money");
   await u.click(screen.getByRole("button", { name: "Save name" }));
-  expect(read(PLAYERS_KEY).players[0]).toEqual({
+  expect(read(PLAYERS_KEY).players[0]).toMatchObject({
     id: "jayce",
     name: "J-Money",
   });
   // Declined confirm: nothing is deleted.
   (window.confirm as any).mockReturnValueOnce(false);
   await u.click(screen.getByRole("button", { name: "Delete J-Money" }));
-  expect(window.confirm).toHaveBeenCalledWith(
-    expect.stringContaining("J-Money"),
+  await enterPin(TEST_PIN, "Continue");
+  await waitFor(() =>
+    expect(window.confirm).toHaveBeenCalledWith(
+      expect.stringContaining("J-Money"),
+    ),
   );
   expect(read(PLAYERS_KEY).players).toHaveLength(1);
   expect(localStorage.getItem(scopedKey(TRACKER_KEY, "jayce"))).not.toBeNull();
   // Accepted confirm: the player and their logs go.
+  // (Manage is collapsed again after the PIN screen, so open it.)
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Delete J-Money" }),
+    ).toBeInTheDocument(),
+  );
+  const manage = screen.getByText("Manage players & logs").closest("details")!;
+  if (!manage.open) await u.click(screen.getByText("Manage players & logs"));
   await u.click(screen.getByRole("button", { name: "Delete J-Money" }));
-  expect(read(PLAYERS_KEY).players).toHaveLength(0);
+  await enterPin(TEST_PIN, "Continue");
+  await waitFor(() => expect(read(PLAYERS_KEY).players).toHaveLength(0));
   expect(localStorage.getItem(scopedKey(TRACKER_KEY, "jayce"))).toBeNull();
 });
 
@@ -208,7 +253,7 @@ function twoPlayers() {
   return { store: b.store, a: a.player, b: b.player };
 }
 
-it("exports one player or everyone, and a file imports on another phone", () => {
+it("exports one player or everyone, and a file imports on another phone", async () => {
   const { store, a } = twoPlayers();
   const one = buildExport(store, [a.id], new Date("2026-12-09T10:00:00Z"));
   expect(one.app).toBe("mamba-mentality");
@@ -240,7 +285,7 @@ it("exports one player or everyone, and a file imports on another phone", () => 
   expect(read(PLAYERS_KEY).players).toHaveLength(2);
 });
 
-it("importing the same file twice merges without duplicating entries", () => {
+it("importing the same file twice merges without duplicating entries", async () => {
   const { store } = twoPlayers();
   const file = parseExport(
     JSON.stringify(
@@ -258,7 +303,7 @@ it("importing the same file twice merges without duplicating entries", () => {
   expect(read(scopedKey(TRACKER_KEY, jayce.id)).entries).toHaveLength(2);
 });
 
-it("rejects files that are not Mamba Mentality logs without changing anything", () => {
+it("rejects files that are not Mamba Mentality logs without changing anything", async () => {
   expect(() => parseExport("nope")).toThrow(/isn't a Mamba/);
   expect(() =>
     parseExport(JSON.stringify({ app: "other", version: 1, players: [] })),
@@ -312,7 +357,7 @@ it("imports a logs file picked on the opening page", async () => {
   );
 });
 
-it("rotates three verified Kobe Bryant quotes one per day, with 'afraid to fail' on Dec 9, 2026", () => {
+it("rotates three verified Kobe Bryant quotes one per day, with 'afraid to fail' on Dec 9, 2026", async () => {
   expect(quotes).toHaveLength(3);
   for (const q of quotes) {
     expect(q.attribution).toMatch(/^Kobe Bryant/);

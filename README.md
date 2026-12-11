@@ -108,3 +108,15 @@ Manual real-device/browser QA remains necessary: 320/360/390px layout and zoom, 
 ## Stretching tab
 
 A fifth tab, between Dribbling and Assessments: a basketball injury-prevention routine with a resistance band. Three groups: before play without the band (5 moves, about 5 min), before play with the band (6 moves, about 7 min), and after practice (5 stretches, about 3 min). Each move has a checkbox, its reps or time, a short tip, and a "Watch demo" link to YouTube (nothing embedded). Checks are saved per player under `mamba-stretching-checklist-v1::<playerId>`, reset daily, and are included in Export/Import logs. On phones the five tabs wrap onto two rows.
+
+## 4-digit PINs
+
+- **Adding a player** asks for a first name or nickname, then a 4-digit PIN typed twice. PIN boxes are masked and open the number keypad on phones.
+- **Opening a player** from "Who’s training?" asks for that player's PIN. A wrong PIN says "That PIN isn’t right." After 5 wrong tries, the screen waits 30 seconds (the wait is saved, so reloading doesn't skip it).
+- **Players from before PINs** (for example Jayce) are asked to create a PIN the first time they are opened, or the first time someone renames, exports or deletes them.
+- **Locking:** every launch starts on the picker, and Switch returns to it, so each open needs the PIN.
+- **Rename, delete and export** for a player need that player's PIN. "Export logs (all players)" asks for each player's PIN in turn.
+- **Forgot PIN:** if a Parent PIN is set under Manage players & logs, a grown-up types it to choose a new PIN for the player. If not, type the player's name and confirm to reset the PIN and keep the logs, or delete the player (with a confirm). Without a Parent PIN, anyone holding the phone who knows the player's name can reset a PIN.
+- **Change PIN:** a player can change their PIN by resetting it the same way.
+- **Storage:** only a salted SHA-256 hash (Web Crypto) is stored, in this browser's localStorage. Exports never include PINs or hashes. Imported players have no PIN and create one on first open.
+- A PIN is a simple lock for shared phones, not bank-level security. Anyone who can inspect or clear this browser's storage can get around it.

@@ -70,7 +70,7 @@ it("starts with a lazy static poster, plays real GIF, and pauses back to poster"
   fireEvent.click(screen.getByRole("button", { name: /Pause demo/ }));
   expect(image).toHaveAttribute("src", expect.stringContaining(".png"));
 });
-it("never autoplays for reduced motion and pauses if preference changes", () => {
+it("never autoplays for reduced motion and pauses if preference changes", async () => {
   let listener: () => void = () => {};
   const query = {
     matches: true,
@@ -100,11 +100,11 @@ it("never autoplays for reduced motion and pauses if preference changes", () => 
   );
   vi.unstubAllGlobals();
 });
-it("rejects unmapped drills rather than silently displaying a generic diagram", () => {
+it("rejects unmapped drills rather than silently displaying a generic diagram", async () => {
   expect(() => mediaFor("unknown")).toThrow(/Missing drill/);
 });
 
-it("uses the one approved real right-to-left crossover clip across crossover cards without claiming finishes", () => {
+it("uses the one approved real right-to-left crossover clip across crossover cards without claiming finishes", async () => {
   for (const end of ["layup", "pullup"])
     for (const side of ["left", "right"]) {
       const a = assetFor(`crossover-${end}-${side}`);
@@ -128,7 +128,7 @@ it("uses the one approved real right-to-left crossover clip across crossover car
     screen.getByRole("link", { name: "BallerBootCamp.com" }),
   ).toHaveAttribute("rel", "noopener noreferrer");
 });
-it("links the user's actual double-crossover reel without an embedded player or fake video URL", () => {
+it("links the user's actual double-crossover reel without an embedded player or fake video URL", async () => {
   render(<DrillDemo id="double-crossover-layup-left" />);
   const a = screen.getByRole("link", {
     name: "Watch double-crossover example ↗",

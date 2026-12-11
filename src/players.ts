@@ -12,6 +12,7 @@ import {
   type Checklist,
 } from "./checklist";
 import { DATA_KEY } from "./model";
+import { sanitizePin, type PinRecord } from "./pin";
 
 import { dribblingTaskIds } from "./dribbling";
 import { STRETCHING_CHECKLIST_KEY, stretchingTaskIds } from "./stretching";
@@ -29,11 +30,13 @@ export const MAX_NAME = 20;
 export const MAX_PLAYERS = 12;
 export const MIGRATED_PLAYER = { id: "jayce", name: "Jayce" } as const;
 
-export type Player = { id: string; name: string };
+export type Player = { id: string; name: string; pin?: PinRecord };
 export type PlayersStore = {
   version: 1;
   players: Player[];
   lastId: string | null;
+  /** Optional device "Parent PIN" that can reset any player's PIN. */
+  parentPin?: PinRecord;
 };
 
 /** Every per-player storage key, with the function that reads it for export. */
@@ -96,12 +99,16 @@ function sanitizeStore(v: any): PlayersStore | null {
       const name = cleanName(p.name);
       if (name) {
         seen.add(p.id);
-        players.push({ id: p.id, name });
+        const pin = sanitizePin(p.pin);
+        players.push(pin ? { id: p.id, name, pin } : { id: p.id, name });
       }
     }
   }
   const lastId = players.some((p) => p.id === v.lastId) ? v.lastId : null;
-  return { version: 1, players, lastId };
+  const parentPin = sanitizePin(v.parentPin);
+  return parentPin
+    ? { version: 1, players, lastId, parentPin }
+    : { version: 1, players, lastId };
 }
 export function savePlayers(store: PlayersStore): boolean {
   try {
@@ -157,8 +164,10 @@ export function loadPlayers(): PlayersStore {
 export function addPlayer(
   store: PlayersStore,
   rawName: string,
+  pin?: PinRecord,
 ): { store: PlayersStore; player: Player } {
-  const player = { id: newPlayerId(), name: cleanName(rawName) };
+  const player: Player = { id: newPlayerId(), name: cleanName(rawName) };
+  if (pin) player.pin = pin;
   return {
     player,
     store: { ...store, players: [...store.players, player], lastId: player.id },
@@ -174,6 +183,31 @@ export function renamePlayer(
     players: store.players.map((p) =>
       p.id === id ? { ...p, name: cleanName(rawName) } : p,
     ),
+  };
+}
+export function setPlayerPin(
+  store: PlayersStore,
+  id: string,
+  pin: PinRecord | undefined,
+): PlayersStore {
+  return {
+    ...store,
+    players: store.players.map((p) => {
+      if (p.id !== id) return p;
+      const { pin: _old, ...rest } = p;
+      return pin ? { ...rest, pin } : rest;
+    }),
+  };
+}
+/** Saves an updated try counter / lock for a player's PIN. */
+export function updatePlayerPin(
+  store: PlayersStore,
+  id: string,
+  pin: PinRecord,
+): PlayersStore {
+  return {
+    ...store,
+    players: store.players.map((p) => (p.id === id ? { ...p, pin } : p)),
   };
 }
 export function removePlayer(store: PlayersStore, id: string): PlayersStore {

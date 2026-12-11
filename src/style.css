@@ -1036,3 +1036,59 @@ button:hover {
 .player-chip {
   flex-shrink: 0;
 }
+
+/* PIN screens */
+.pin-card {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+.pin-card h2 {
+  text-align: center;
+}
+.pin-card .muted {
+  text-align: center;
+}
+.pin-lock {
+  font-size: 30px;
+  text-align: center;
+  line-height: 1;
+}
+.add-form input.pin-input {
+  font-size: 26px;
+  letter-spacing: 14px;
+  text-align: center;
+  padding-left: 26px;
+  max-width: 220px;
+  justify-self: center;
+  width: 100%;
+}
+.pin-card .add-form label {
+  text-align: center;
+}
+.pin-card .row-actions {
+  justify-content: center;
+}
+.pin-note {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  color: #58665c;
+}
+.linklike {
+  justify-self: center;
+  border: 0;
+  background: none;
+  color: #15683e;
+  text-decoration: underline;
+  font-size: 13px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.parent-pin {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e7ece8;
+}

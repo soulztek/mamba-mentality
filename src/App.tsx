@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dayKey, stations, moves, cue, warmups, DATA_KEY } from "./model";
 import {
   CHECKLIST_KEY,
@@ -561,14 +561,18 @@ export default function App() {
     saveWorkout(workout);
   }, [workout]);
   const player = store.players.find((p) => p.id === activeId) ?? null;
+  // Always the latest saved player list. PIN screens save a PIN and then open
+  // the player in the same step, so merging onto a stale copy would lose it.
+  const storeRef = useRef(store);
   function change(next: PlayersStore) {
+    storeRef.current = next;
     savePlayers(next);
     setStore(next);
     if (activeId && !next.players.some((p) => p.id === activeId))
       setActiveId(null);
   }
-  function start(id: string, base: PlayersStore = store) {
-    change({ ...base, lastId: id });
+  function start(id: string, base?: PlayersStore) {
+    change({ ...(base ?? storeRef.current), lastId: id });
     setActiveId(id);
     window.scrollTo(0, 0);
   }

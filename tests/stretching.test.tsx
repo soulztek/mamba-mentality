@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import { renderApp, jk } from "./helpers";
+import { renderApp, jk, TEST_PIN, enterPin, createPin } from "./helpers";
+import { waitFor } from "@testing-library/react";
 import { scopedKey } from "../src/players";
 import { PLAYERS_KEY } from "../src/players";
 import {
@@ -36,7 +37,7 @@ const expected: [string, string, string][] = [
   ["Butterfly adductor stretch", "20–30 seconds per side", "4J7kbCmPScQ"],
 ];
 
-it("lists the routine's 16 moves in order with the given amounts and demo links", () => {
+it("lists the routine's 16 moves in order with the given amounts and demo links", async () => {
   const moves = stretchingGroups.flatMap((g) => g.moves);
   expect(moves.map((m) => [m.name, m.amount, m.videoId])).toEqual(expected);
   expect(stretchingTaskIds).toHaveLength(16);
@@ -49,8 +50,8 @@ it("lists the routine's 16 moves in order with the given amounts and demo links"
   expect(stretchingGroups.map((g) => g.moves.length)).toEqual([5, 6, 5]);
 });
 
-it("adds the Stretching tab between Dribbling and Assessments", () => {
-  renderApp();
+it("adds the Stretching tab between Dribbling and Assessments", async () => {
+  await renderApp();
   const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
   expect(tabs).toEqual([
     "Fundamentals",
@@ -87,8 +88,8 @@ it("adds the Stretching tab between Dribbling and Assessments", () => {
   ).toBeVisible();
 });
 
-it("saves Stretching checks per player, separately from other tabs", () => {
-  const r = renderApp();
+it("saves Stretching checks per player, separately from other tabs", async () => {
+  const r = await await renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Stretching" }));
   fireEvent.click(screen.getByLabelText("Band walks"));
   fireEvent.click(screen.getByLabelText("Standing quad stretch"));
@@ -103,12 +104,12 @@ it("saves Stretching checks per player, separately from other tabs", () => {
   expect(screen.getByText("0 / 20 checked")).toBeVisible();
   // Reload keeps the checks.
   r.unmount();
-  renderApp();
+  await renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Stretching" }));
   expect(screen.getByLabelText("Band walks")).toBeChecked();
 });
 
-it("a second player's Stretching checklist starts empty", () => {
+it("a second player's Stretching checklist starts empty", async () => {
   localStorage.setItem(
     PLAYERS_KEY,
     JSON.stringify({
@@ -120,11 +121,13 @@ it("a second player's Stretching checklist starts empty", () => {
       lastId: "jayce",
     }),
   );
-  renderApp();
+  await renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Stretching" }));
   fireEvent.click(screen.getByLabelText("Band walks"));
   fireEvent.click(screen.getByRole("button", { name: /Switch player/ }));
   fireEvent.click(screen.getByRole("button", { name: /^Eli/ }));
+  await createPin(TEST_PIN, "Save and start");
+  await waitFor(() => expect(screen.getByRole("tablist")).toBeVisible());
   fireEvent.click(screen.getByRole("tab", { name: "Stretching" }));
   expect(screen.getByLabelText("Band walks")).not.toBeChecked();
   fireEvent.click(screen.getByLabelText("Leg swings"));
@@ -133,13 +136,15 @@ it("a second player's Stretching checklist starts empty", () => {
   ).not.toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /Switch player/ }));
   fireEvent.click(screen.getByRole("button", { name: /^Jayce/ }));
+  await enterPin(TEST_PIN, "Start");
+  await waitFor(() => expect(screen.getByRole("tablist")).toBeVisible());
   fireEvent.click(screen.getByRole("tab", { name: "Stretching" }));
   expect(screen.getByLabelText("Band walks")).toBeChecked();
   expect(screen.getByLabelText("Leg swings")).not.toBeChecked();
 });
 
-it("clears only today's Stretching checks after a confirm", () => {
-  renderApp();
+it("clears only today's Stretching checks after a confirm", async () => {
+  await renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Stretching" }));
   fireEvent.click(screen.getByLabelText("Band walks"));
   (window.confirm as any).mockReturnValueOnce(false);

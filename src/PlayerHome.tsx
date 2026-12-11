@@ -1,4 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import PinField from "./PinField";
+import {
+  PIN_NOTE,
+  checkPin,
+  isValidPin,
+  makePinRecord,
+  secondsLeft,
+  type PinRecord,
+} from "./pin";
 import { quotes, quoteForDay } from "./quotes";
 import {
   MAX_NAME,
@@ -11,9 +20,23 @@ import {
   parseExport,
   removePlayer,
   renamePlayer,
+  setPlayerPin,
+  updatePlayerPin,
   MAX_IMPORT_BYTES,
   type PlayersStore,
 } from "./players";
+
+type Action = "open" | "rename" | "export" | "delete";
+type Gate =
+  | { kind: "new"; name: string }
+  | { kind: "unlock"; id: string; then: Action }
+  | { kind: "create"; id: string; then: Action }
+  | { kind: "forgot"; id: string }
+  | { kind: "resetNew"; id: string }
+  | { kind: "exportAll"; index: number }
+  | { kind: "parent"; mode: "set" | "change" | "remove" };
+
+const LOCK_NOTE = <small className="pin-note">{PIN_NOTE}</small>;
 
 async function saveJson(name: string, json: string): Promise<void> {
   const file = new File([json], name, { type: "application/json" });
@@ -60,13 +83,18 @@ export default function PlayerHome({
   const [renameError, setRenameError] = useState("");
   const [message, setMessage] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  /** The PIN screen currently shown instead of the picker, if any. */
+  const [gate, setGate] = useState<Gate | null>(null);
+
+  function update(next: PlayersStore) {
+    onChange(next);
+  }
 
   function submitAdd(e: React.FormEvent) {
     e.preventDefault();
     const problem = nameError(draft, store.players);
     if (problem) return setError(problem);
-    const { store: next, player } = addPlayer(store, draft);
-    onStart(player.id, next);
+    setGate({ kind: "new", name: cleanName(draft) });
   }
   function submitRename(e: React.FormEvent) {
     e.preventDefault();
@@ -114,6 +142,56 @@ export default function PlayerHome({
     }
   }
 
+  function doDelete(id: string) {
+    const p = store.players.find((x) => x.id === id);
+    if (!p) return;
+    if (
+      window.confirm(
+        `Delete ${p.name} and all of ${p.name}’s logs on this phone? This can’t be undone. Export first if you want a backup.`,
+      )
+    ) {
+      onChange(removePlayer(store, id));
+      setMessage(`${p.name} was deleted.`);
+    }
+  }
+  function afterUnlock(id: string, then: Action) {
+    setGate(null);
+    if (then === "open") onStart(id);
+    else if (then === "rename") {
+      const p = store.players.find((x) => x.id === id);
+      setRenamingId(id);
+      setRenameDraft(p?.name ?? "");
+      setRenameError("");
+    } else if (then === "export") void exportLogs([id]);
+    else doDelete(id);
+  }
+
+  if (gate)
+    return (
+      <div className="home">
+        <PinGate
+          gate={gate}
+          store={store}
+          onGate={setGate}
+          onStore={update}
+          onDone={afterUnlock}
+          onAdded={(next, id) => {
+            setGate(null);
+            onStart(id, next);
+          }}
+          onExportAll={() => {
+            setGate(null);
+            void exportLogs(store.players.map((p) => p.id));
+          }}
+          onMessage={setMessage}
+          onDelete={doDelete}
+        />
+        <p className="fine">
+          No accounts. No tracking. Progress, not pressure.
+        </p>
+      </div>
+    );
+
   return (
     <div className="home" role="region" aria-label="Welcome">
       <figure className="quote-card">
@@ -132,7 +210,13 @@ export default function PlayerHome({
                 <button
                   type="button"
                   className={`player-btn ${store.lastId === p.id ? "last" : ""}`}
-                  onClick={() => onStart(p.id)}
+                  onClick={() =>
+                    setGate(
+                      p.pin
+                        ? { kind: "unlock", id: p.id, then: "open" }
+                        : { kind: "create", id: p.id, then: "open" },
+                    )
+                  }
                 >
                   <span>{p.name}</span>
                   {store.lastId === p.id && <small>Last trained</small>}
@@ -165,7 +249,7 @@ export default function PlayerHome({
             )}
             <div className="row-actions">
               <button type="submit" className="solid">
-                Save and start
+                Next: choose a PIN
               </button>
               {store.players.length > 0 && (
                 <button
@@ -247,11 +331,13 @@ export default function PlayerHome({
                         type="button"
                         className="soft"
                         aria-label={`Rename ${p.name}`}
-                        onClick={() => {
-                          setRenamingId(p.id);
-                          setRenameDraft(p.name);
-                          setRenameError("");
-                        }}
+                        onClick={() =>
+                          setGate(
+                            p.pin
+                              ? { kind: "unlock", id: p.id, then: "rename" }
+                              : { kind: "create", id: p.id, then: "rename" },
+                          )
+                        }
                       >
                         Rename
                       </button>
@@ -259,7 +345,13 @@ export default function PlayerHome({
                         type="button"
                         className="soft"
                         aria-label={`Export logs for ${p.name}`}
-                        onClick={() => exportLogs([p.id])}
+                        onClick={() =>
+                          setGate(
+                            p.pin
+                              ? { kind: "unlock", id: p.id, then: "export" }
+                              : { kind: "create", id: p.id, then: "export" },
+                          )
+                        }
                       >
                         Export
                       </button>
@@ -267,16 +359,13 @@ export default function PlayerHome({
                         type="button"
                         className="soft danger"
                         aria-label={`Delete ${p.name}`}
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              `Delete ${p.name} and all of ${p.name}’s logs on this phone? This can’t be undone. Export first if you want a backup.`,
-                            )
-                          ) {
-                            onChange(removePlayer(store, p.id));
-                            setMessage(`${p.name} was deleted.`);
-                          }
-                        }}
+                        onClick={() =>
+                          setGate(
+                            p.pin
+                              ? { kind: "unlock", id: p.id, then: "delete" }
+                              : { kind: "create", id: p.id, then: "delete" },
+                          )
+                        }
                       >
                         Delete
                       </button>
@@ -292,7 +381,7 @@ export default function PlayerHome({
             <button
               type="button"
               className="soft"
-              onClick={() => exportLogs(store.players.map((p) => p.id))}
+              onClick={() => setGate({ kind: "exportAll", index: 0 })}
             >
               Export logs (all players)
             </button>
@@ -313,6 +402,43 @@ export default function PlayerHome({
             onChange={(e) => importLogs(e.target.files?.[0])}
           />
         </div>
+        <div className="parent-pin">
+          <strong>Parent PIN</strong>
+          <p className="muted">
+            {store.parentPin
+              ? "A Parent PIN is set. It can reset any player’s forgotten PIN."
+              : "Optional. A grown-up’s 4-digit PIN that can reset a player’s forgotten PIN."}
+          </p>
+          <div className="row-actions">
+            {store.parentPin ? (
+              <>
+                <button
+                  type="button"
+                  className="soft"
+                  onClick={() => setGate({ kind: "parent", mode: "change" })}
+                >
+                  Change Parent PIN
+                </button>
+                <button
+                  type="button"
+                  className="soft"
+                  onClick={() => setGate({ kind: "parent", mode: "remove" })}
+                >
+                  Remove Parent PIN
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="soft"
+                onClick={() => setGate({ kind: "parent", mode: "set" })}
+              >
+                Set Parent PIN
+              </button>
+            )}
+          </div>
+          <small className="pin-note">{PIN_NOTE}</small>
+        </div>
         {message && (
           <p role="status" className="notice good">
             {message}
@@ -322,4 +448,401 @@ export default function PlayerHome({
       <p className="fine">No accounts. No tracking. Progress, not pressure.</p>
     </div>
   );
+}
+
+/* ---------------- PIN screens ---------------- */
+
+function PinShell({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="card pin-card" aria-labelledby="pin-title">
+      <div className="pin-lock" aria-hidden="true">
+        🔒
+      </div>
+      <h2 id="pin-title">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Two masked boxes for choosing a new PIN. Returns an error or null. */
+function newPinProblem(pin: string, again: string): string | null {
+  if (!isValidPin(pin)) return "The PIN needs exactly 4 numbers.";
+  if (pin !== again) return "The two PINs don’t match. Try again.";
+  return null;
+}
+
+function PinGate({
+  gate,
+  store,
+  onGate,
+  onStore,
+  onDone,
+  onAdded,
+  onExportAll,
+  onMessage,
+  onDelete,
+}: {
+  gate: Gate;
+  store: PlayersStore;
+  onGate: (g: Gate | null) => void;
+  onStore: (s: PlayersStore) => void;
+  onDone: (id: string, then: Action) => void;
+  onAdded: (next: PlayersStore, id: string) => void;
+  onExportAll: () => void;
+  onMessage: (m: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const [pin, setPin] = useState("");
+  const [again, setAgain] = useState("");
+  const [current, setCurrent] = useState("");
+  const [typedName, setTypedName] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [, tick] = useState(0);
+  // Refresh the countdown while locked.
+  useEffect(() => {
+    const t = window.setInterval(() => tick((n) => n + 1), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const cancel = () => onGate(null);
+
+  const player =
+    "id" in gate ? store.players.find((p) => p.id === gate.id) : undefined;
+  if ("id" in gate && !player) {
+    onGate(null);
+    return null;
+  }
+
+  function lockedMessage(rec: PinRecord | undefined) {
+    const left = rec ? secondsLeft(rec) : 0;
+    return left > 0 ? `Too many tries. Please wait ${left} seconds.` : "";
+  }
+
+  async function checkAgainst(
+    rec: PinRecord,
+    save: (next: PinRecord) => void,
+  ): Promise<boolean> {
+    const result = await checkPin(rec, pin);
+    save(result.record);
+    if (!result.ok) {
+      setError(result.message);
+      setPin("");
+      return false;
+    }
+    return true;
+  }
+  const savePlayerPin = (id: string) => (next: PinRecord) => {
+    if (
+      JSON.stringify(next) !==
+      JSON.stringify(store.players.find((p) => p.id === id)?.pin)
+    )
+      onStore(updatePlayerPin(store, id, next));
+  };
+  const saveParentPin = (next: PinRecord) => {
+    if (JSON.stringify(next) !== JSON.stringify(store.parentPin))
+      onStore({ ...store, parentPin: next });
+  };
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (gate.kind === "new") {
+        const problem = newPinProblem(pin, again);
+        if (problem) return setError(problem);
+        const res = addPlayer(store, gate.name, await makePinRecord(pin));
+        onAdded(res.store, res.player.id);
+      } else if (gate.kind === "create" && player) {
+        const problem = newPinProblem(pin, again);
+        if (problem) return setError(problem);
+        onStore(setPlayerPin(store, player.id, await makePinRecord(pin)));
+        onDone(player.id, gate.then);
+      } else if (gate.kind === "unlock" && player?.pin) {
+        if (await checkAgainst(player.pin, savePlayerPin(player.id)))
+          onDone(player.id, gate.then);
+      } else if (gate.kind === "resetNew" && player) {
+        const problem = newPinProblem(pin, again);
+        if (problem) return setError(problem);
+        onStore(setPlayerPin(store, player.id, await makePinRecord(pin)));
+        onGate(null);
+        onMessage(`${player.name} has a new PIN.`);
+      } else if (gate.kind === "forgot" && player) {
+        if (store.parentPin) {
+          if (await checkAgainst(store.parentPin, saveParentPin))
+            onGate({ kind: "resetNew", id: player.id });
+        } else if (
+          cleanName(typedName).toLowerCase() !== player.name.toLowerCase()
+        ) {
+          setError(`Type ${player.name} exactly to continue.`);
+        } else if (
+          window.confirm(
+            `Reset ${player.name}’s PIN? ${player.name}’s logs stay on this phone, and a new PIN is chosen next.`,
+          )
+        ) {
+          onGate({ kind: "resetNew", id: player.id });
+        }
+      } else if (gate.kind === "exportAll") {
+        const list = store.players;
+        const p = list[gate.index];
+        if (!p) return onExportAll();
+        const next = () =>
+          gate.index + 1 >= list.length
+            ? onExportAll()
+            : onGate({ kind: "exportAll", index: gate.index + 1 });
+        if (!p.pin) {
+          const problem = newPinProblem(pin, again);
+          if (problem) return setError(problem);
+          onStore(setPlayerPin(store, p.id, await makePinRecord(pin)));
+          // store update re-renders; continue with the next player
+          setPin("");
+          setAgain("");
+          next();
+        } else if (await checkAgainst(p.pin, savePlayerPin(p.id))) {
+          setPin("");
+          next();
+        }
+      } else if (gate.kind === "parent") {
+        if (gate.mode !== "set") {
+          if (!store.parentPin) return onGate(null);
+          if (!(await checkAgainst(store.parentPin, saveParentPin))) return;
+          if (gate.mode === "remove") {
+            const { parentPin: _p, ...rest } = store;
+            onStore(rest);
+            onGate(null);
+            onMessage("Parent PIN removed.");
+            return;
+          }
+          // change: move on to choosing the new one
+          onGate({ kind: "parent", mode: "set" });
+          setPin("");
+          setAgain("");
+          setCurrent("");
+          return;
+        }
+        const problem = newPinProblem(pin, again);
+        if (problem) return setError(problem);
+        onStore({ ...store, parentPin: await makePinRecord(pin) });
+        onGate(null);
+        onMessage("Parent PIN saved.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const back = (
+    <button type="button" className="soft" onClick={cancel}>
+      Back
+    </button>
+  );
+  const err = error && (
+    <p role="alert" className="field-error">
+      {error}
+    </p>
+  );
+  const choose = (title: string, intro: string, label = "Save PIN") => (
+    <PinShell title={title}>
+      <p className="muted">{intro}</p>
+      <form className="add-form" onSubmit={submit} noValidate>
+        <PinField
+          id="pin-new"
+          label="Choose a 4-digit PIN"
+          value={pin}
+          onChange={(v) => {
+            setPin(v);
+            setError("");
+          }}
+          autoFocus
+        />
+        <PinField
+          id="pin-again"
+          label="Type the PIN again"
+          value={again}
+          onChange={(v) => {
+            setAgain(v);
+            setError("");
+          }}
+        />
+        {err}
+        <div className="row-actions">
+          <button type="submit" className="solid" disabled={busy}>
+            {label}
+          </button>
+          {back}
+        </div>
+        {LOCK_NOTE}
+      </form>
+    </PinShell>
+  );
+  const enter = (
+    title: string,
+    intro: string,
+    rec: PinRecord | undefined,
+    extra?: React.ReactNode,
+    label = "Continue",
+  ) => {
+    const locked = lockedMessage(rec);
+    return (
+      <PinShell title={title}>
+        <p className="muted">{intro}</p>
+        <form className="add-form" onSubmit={submit} noValidate>
+          <PinField
+            id="pin-enter"
+            label="4-digit PIN"
+            value={pin}
+            onChange={(v) => {
+              setPin(v);
+              setError("");
+            }}
+            autoFocus
+          />
+          {locked ? (
+            <p role="status" className="field-error">
+              {locked}
+            </p>
+          ) : (
+            err
+          )}
+          <div className="row-actions">
+            <button
+              type="submit"
+              className="solid"
+              disabled={busy || Boolean(locked)}
+            >
+              {label}
+            </button>
+            {back}
+          </div>
+          {extra}
+          {LOCK_NOTE}
+        </form>
+      </PinShell>
+    );
+  };
+
+  const actionWord: Record<Action, string> = {
+    open: "open",
+    rename: "rename",
+    export: "export the logs of",
+    delete: "delete",
+  };
+
+  if (gate.kind === "new")
+    return choose(
+      `Choose a PIN for ${gate.name}`,
+      "Pick 4 numbers and remember them. You’ll type them each time you open this player.",
+      "Save and start",
+    );
+  if (gate.kind === "create" && player)
+    return choose(
+      `Create a PIN for ${player.name}`,
+      gate.then === "open"
+        ? `${player.name} doesn’t have a PIN yet. Pick 4 numbers to keep these logs private.`
+        : `To ${actionWord[gate.then]} ${player.name}, first create ${player.name}’s 4-digit PIN.`,
+      gate.then === "open" ? "Save and start" : "Save PIN",
+    );
+  if (gate.kind === "resetNew" && player)
+    return choose(
+      `New PIN for ${player.name}`,
+      "Pick 4 new numbers. The logs stay as they are.",
+    );
+  if (gate.kind === "unlock" && player)
+    return enter(
+      gate.then === "open" ? `Hi ${player.name}!` : `PIN for ${player.name}`,
+      `Type ${player.name}’s PIN to ${actionWord[gate.then]} ${gate.then === "open" ? "your training" : "this player"}.`,
+      player.pin,
+      <button
+        type="button"
+        className="linklike"
+        onClick={() => onGate({ kind: "forgot", id: player.id })}
+      >
+        Forgot PIN?
+      </button>,
+      gate.then === "open" ? "Start" : "Continue",
+    );
+  if (gate.kind === "forgot" && player) {
+    if (store.parentPin)
+      return enter(
+        `Reset ${player.name}’s PIN`,
+        "Ask a grown-up to type the Parent PIN.",
+        store.parentPin,
+        undefined,
+        "Continue",
+      );
+    return (
+      <PinShell title={`Reset ${player.name}’s PIN`}>
+        <p className="muted">
+          No Parent PIN is set on this phone. Type {player.name}’s name to reset
+          the PIN and keep {player.name}’s logs. Or delete this player and start
+          fresh.
+        </p>
+        <form className="add-form" onSubmit={submit} noValidate>
+          <label htmlFor="forgot-name">Type “{player.name}”</label>
+          <input
+            id="forgot-name"
+            value={typedName}
+            maxLength={MAX_NAME + 5}
+            autoComplete="off"
+            onChange={(e) => {
+              setTypedName(e.target.value);
+              setError("");
+            }}
+          />
+          {err}
+          <div className="row-actions">
+            <button type="submit" className="solid">
+              Reset PIN, keep logs
+            </button>
+            <button
+              type="button"
+              className="soft danger"
+              onClick={() => {
+                onGate(null);
+                onDelete(player.id);
+              }}
+            >
+              Delete {player.name}
+            </button>
+            {back}
+          </div>
+        </form>
+      </PinShell>
+    );
+  }
+  if (gate.kind === "exportAll") {
+    const p = store.players[gate.index];
+    if (!p) {
+      onExportAll();
+      return null;
+    }
+    const intro = `Exporting all players needs each player’s PIN. Player ${gate.index + 1} of ${store.players.length}.`;
+    if (!p.pin)
+      return choose(
+        `Create a PIN for ${p.name}`,
+        `${intro} ${p.name} doesn’t have a PIN yet.`,
+      );
+    return enter(`PIN for ${p.name}`, intro, p.pin);
+  }
+  if (gate.kind === "parent") {
+    if (gate.mode === "set")
+      return choose(
+        "Choose a Parent PIN",
+        "A grown-up picks 4 numbers. It can reset any player’s forgotten PIN.",
+      );
+    return enter(
+      gate.mode === "remove" ? "Remove Parent PIN" : "Change Parent PIN",
+      "Type the current Parent PIN.",
+      store.parentPin,
+      undefined,
+      gate.mode === "remove" ? "Remove" : "Continue",
+    );
+  }
+  return null;
 }

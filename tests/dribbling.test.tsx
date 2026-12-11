@@ -13,7 +13,7 @@ import { workoutIds, workoutMeta } from "../src/workouts";
 
 beforeEach(() => localStorage.clear());
 
-it("follows the 5–10 minute beginner video's drills and chapter times", () => {
+it("follows the 5–10 minute beginner video's drills and chapter times", async () => {
   expect(DRIBBLING_VIDEO_URL).toBe(
     "https://www.youtube.com/watch?v=AuJ3nSp_s80",
   );
@@ -42,7 +42,7 @@ it("follows the 5–10 minute beginner video's drills and chapter times", () => 
   );
 });
 
-it("keeps the five pills in order", () => {
+it("keeps the five pills in order", async () => {
   expect(workoutIds).toEqual([
     "fundamentals",
     "scorer",
@@ -53,8 +53,8 @@ it("keeps the five pills in order", () => {
   expect(workoutMeta.dribbling.label).toBe("Dribbling");
 });
 
-it("shows the new dribbling workout with timestamp links and saves checks separately", () => {
-  renderApp();
+it("shows the new dribbling workout with timestamp links and saves checks separately", async () => {
+  await renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Dribbling" }));
   expect(screen.getByText("Workout 3: Dribbling")).toBeVisible();
   expect(screen.getAllByRole("checkbox")).toHaveLength(18);
@@ -91,7 +91,7 @@ it("shows the new dribbling workout with timestamp links and saves checks separa
   expect(screen.getByText("1 / 18 checked")).toBeVisible();
 });
 
-it("starts fresh when old dribbling checks from the previous video are stored", () => {
+it("starts fresh when old dribbling checks from the previous video are stored", async () => {
   localStorage.setItem(
     "jayce-champion-dribbling-checklist-v1",
     JSON.stringify({
@@ -101,7 +101,7 @@ it("starts fresh when old dribbling checks from the previous video are stored", 
     }),
   );
   saveWorkout("dribbling");
-  renderApp();
+  await renderApp();
   expect(screen.getByText("0 / 18 checked")).toBeVisible();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   const panel = screen.getByRole("tabpanel");

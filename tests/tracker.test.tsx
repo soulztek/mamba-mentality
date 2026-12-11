@@ -5,8 +5,8 @@ import { renderApp, jk } from "./helpers";
 import { CHECKLIST_KEY, SCORER_CHECKLIST_KEY } from "../src/checklist";
 import { TRACKER_KEY, spots } from "../src/tracker";
 
-function openTracker() {
-  renderApp();
+async function openTracker() {
+  await renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Assessments" }));
 }
 const stored = () =>
@@ -25,8 +25,8 @@ function seed(entries: unknown[]) {
   );
 }
 
-it("adds a third Assessments tab and leaves both workouts intact", () => {
-  renderApp();
+it("adds a third Assessments tab and leaves both workouts intact", async () => {
+  await renderApp();
   expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual([
     "Fundamentals",
     "45-Min Scorer",
@@ -45,8 +45,8 @@ it("adds a third Assessments tab and leaves both workouts intact", () => {
   expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
 });
 
-it("shows all 11 spots, 2 sprint times, stopwatch, calendar and a date defaulting to today", () => {
-  openTracker();
+it("shows all 11 spots, 2 sprint times, stopwatch, calendar and a date defaulting to today", async () => {
+  await openTracker();
   for (const s of spots) expect(spot(s.label)).toBeVisible();
   expect(spots).toHaveLength(11);
   expect(secs("Full court sprint")).toBeVisible();
@@ -60,7 +60,7 @@ it("shows all 11 spots, 2 sprint times, stopwatch, calendar and a date defaultin
 
 it("clamps shots to 0–10, supports steppers, and rejects bad sprint times", async () => {
   const u = userEvent.setup();
-  openTracker();
+  await openTracker();
   await u.type(spot("Free throw line"), "15");
   expect(spot("Free throw line")).toHaveValue("10");
   expect(screen.getByLabelText("More makes, Free throw line")).toBeDisabled();
@@ -90,7 +90,7 @@ it("clamps shots to 0–10, supports steppers, and rejects bad sprint times", as
 
 it("needs at least one value, and refuses future dates", async () => {
   const u = userEvent.setup();
-  openTracker();
+  await openTracker();
   await u.click(screen.getByRole("button", { name: "Save" }));
   expect(screen.getByRole("alert")).toHaveTextContent(
     "Add at least one spot or one time.",
@@ -108,7 +108,7 @@ it("needs at least one value, and refuses future dates", async () => {
 
 it("saves a full 13-field entry, persists it locally, and reloads it", async () => {
   const u = userEvent.setup();
-  const r = renderApp();
+  const r = await await renderApp();
   fireEvent.click(screen.getByRole("tab", { name: "Assessments" }));
   fireEvent.change(screen.getByLabelText("Date"), {
     target: { value: "2026-11-30" },
@@ -138,7 +138,7 @@ it("saves a full 13-field entry, persists it locally, and reloads it", async () 
   expect(within(bests).getByText("6.4s")).toBeVisible();
   expect(within(bests).getByText("31.2s")).toBeVisible();
   r.unmount();
-  renderApp(); // tab choice is remembered
+  await renderApp(); // tab choice is remembered
   expect(screen.getByRole("article")).toHaveTextContent("77 / 110 (70%)");
   // independent of workout checks and uses no other storage keys
   const checks = JSON.parse(localStorage.getItem(jk(CHECKLIST_KEY))!).checks;
@@ -151,7 +151,7 @@ it("saves a full 13-field entry, persists it locally, and reloads it", async () 
 
 it("saves partial sessions as X / Y and lists newest date first", async () => {
   const u = userEvent.setup();
-  openTracker();
+  await openTracker();
   fireEvent.change(screen.getByLabelText("Date"), {
     target: { value: "2026-10-01" },
   });
@@ -181,7 +181,7 @@ it("edits an entry in place and deletes with confirmation", async () => {
       savedAt: 1,
     },
   ]);
-  openTracker();
+  await openTracker();
   await u.click(screen.getByRole("button", { name: "Edit" }));
   expect(screen.getByRole("heading", { name: "Edit entry" })).toBeVisible();
   expect(spot("Top of the key")).toHaveValue("3");
@@ -200,9 +200,9 @@ it("edits an entry in place and deletes with confirmation", async () => {
   expect(screen.queryByRole("article")).not.toBeInTheDocument();
 });
 
-it("stopwatch measures elapsed time from the clock and fills the sprint field", () => {
+it("stopwatch measures elapsed time from the clock and fills the sprint field", async () => {
+  await openTracker();
   vi.useFakeTimers();
-  openTracker();
   const timer = screen.getByRole("timer");
   expect(timer).toHaveTextContent("0.0");
   fireEvent.click(screen.getByRole("button", { name: "Start" }));
@@ -249,7 +249,7 @@ it("calendar marks logged dates, opens a day, and starts logging for a date", as
   ]);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 10, 20, 12));
-  openTracker();
+  await openTracker();
   const cal = screen.getByLabelText("Calendar");
   expect(within(cal).getByText("November 2026")).toBeVisible();
   expect(
@@ -282,7 +282,7 @@ it("calendar marks logged dates, opens a day, and starts logging for a date", as
   void u;
 });
 
-it("compare defaults to the two most recent sessions with side-by-side diffs", () => {
+it("compare defaults to the two most recent sessions with side-by-side diffs", async () => {
   seed([
     {
       id: "old",
@@ -306,7 +306,7 @@ it("compare defaults to the two most recent sessions with side-by-side diffs", (
       savedAt: 3,
     },
   ]);
-  openTracker();
+  await openTracker();
   const cmp = screen.getByLabelText("Compare");
   const [before, after] = within(cmp).getAllByRole("combobox");
   expect(before).toHaveDisplayValue("Sun, Nov 1, 2026");
@@ -334,7 +334,7 @@ it("compare defaults to the two most recent sessions with side-by-side diffs", (
   ).toBeVisible();
 });
 
-it("compare asks for two saved practices when fewer exist", () => {
+it("compare asks for two saved practices when fewer exist", async () => {
   seed([
     {
       id: "a",
@@ -344,7 +344,7 @@ it("compare asks for two saved practices when fewer exist", () => {
       savedAt: 1,
     },
   ]);
-  openTracker();
+  await openTracker();
   expect(screen.getByLabelText("Compare")).toHaveTextContent(
     "Save two practices",
   );
@@ -353,9 +353,9 @@ it("compare asks for two saved practices when fewer exist", () => {
   ).not.toBeInTheDocument();
 });
 
-it("leaves unreadable tracker data untouched until the user starts fresh", () => {
+it("leaves unreadable tracker data untouched until the user starts fresh", async () => {
   localStorage.setItem(jk(TRACKER_KEY), "garbage");
-  openTracker();
+  await openTracker();
   expect(screen.getByRole("alert")).toHaveTextContent(/couldn’t be read/);
   expect(localStorage.getItem(jk(TRACKER_KEY))).toBe("garbage");
   fireEvent.click(
@@ -364,10 +364,10 @@ it("leaves unreadable tracker data untouched until the user starts fresh", () =>
   expect(spot("Left corner 3")).toBeVisible();
 });
 
-it("uses no network or accounts", () => {
+it("uses no network or accounts", async () => {
   const f = vi.fn();
   vi.stubGlobal("fetch", f);
-  openTracker();
+  await openTracker();
   expect(f).not.toHaveBeenCalled();
   expect(screen.queryByLabelText(/password|email/i)).not.toBeInTheDocument();
   vi.unstubAllGlobals();
