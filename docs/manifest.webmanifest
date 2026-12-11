@@ -6,8 +6,8 @@
   "start_url": "/mamba-mentality/",
   "scope": "/mamba-mentality/",
   "display": "standalone",
-  "background_color": "#f4f6f5",
-  "theme_color": "#f4f6f5",
+  "background_color": "#0a0a0a",
+  "theme_color": "#f6f6f3",
   "lang": "en",
   "icons": [
     {

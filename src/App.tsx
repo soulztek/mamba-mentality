@@ -1,3 +1,5 @@
+import { Logo } from "./Logo";
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState } from "react";
 import { dayKey, stations, moves, cue, warmups, DATA_KEY } from "./model";
 import {
@@ -417,7 +419,7 @@ function DribblingView({ playerId, playerName }: PlayerProps) {
       <section className="card">
         <div className="section-head">
           <span className="step" aria-hidden="true">
-            ★
+            <Icon name="zap" size={16} />
           </span>
           <h2>Ball handling keys</h2>
         </div>
@@ -580,12 +582,7 @@ export default function App() {
     <>
       <header>
         <div className="brand">
-          <img
-            src={`${import.meta.env.BASE_URL}icons/ball.svg`}
-            alt=""
-            width="46"
-            height="46"
-          />
+          <Logo size={46} className="brand-mark" />
           <div>
             <h1>Mamba Mentality</h1>
             <p>

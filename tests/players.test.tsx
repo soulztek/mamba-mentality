@@ -57,7 +57,7 @@ it("is renamed to Mamba Mentality everywhere a person can see it", async () => {
   // The link and installed home-screen app keep working.
   expect(manifest.start_url).toBe("/mamba-mentality/");
   expect(manifest.id).toBe("/mamba-mentality/");
-  expect(readFileSync("public/icons/ball.svg", "utf8")).not.toContain("JTC");
+  expect(readFileSync("public/icons/mark.svg", "utf8")).not.toContain("JTC");
 });
 
 it("migrates every existing log into a Jayce profile and leaves the old keys untouched", async () => {

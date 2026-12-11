@@ -1,3 +1,5 @@
+import { Logo } from "./Logo";
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState } from "react";
 import PinField from "./PinField";
 import {
@@ -195,6 +197,7 @@ export default function PlayerHome({
   return (
     <div className="home" role="region" aria-label="Welcome">
       <figure className="quote-card">
+        <Logo size={64} tile={false} className="hero-mark" />
         <blockquote>
           <p>“{quote.text}”</p>
         </blockquote>
@@ -462,7 +465,7 @@ function PinShell({
   return (
     <section className="card pin-card" aria-labelledby="pin-title">
       <div className="pin-lock" aria-hidden="true">
-        🔒
+        <Icon name="lock" size={26} />
       </div>
       <h2 id="pin-title">{title}</h2>
       {children}

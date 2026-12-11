@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build && node scripts/build-sw.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 4176 --strictPort",
     "test": "vitest run",
-    "media": "python3 scripts/generate-drill-gifs.py"
+    "media": "python3 scripts/generate-drill-gifs.py",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
